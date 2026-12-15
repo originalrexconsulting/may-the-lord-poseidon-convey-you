@@ -7,7 +7,7 @@ in curses. Used by May-The_Lord_Poseidon-Convey-You.py, formerly deadtui.py (key
 its own for testing:
 
     deadviz.py            # v next mode (V previous), 1-9/0 pick the first ten, Esc quits
-    deadviz.py --host tiro   # the music plays on another box: parec runs there over ssh and
+    deadviz.py --host box   # the music plays on another box: parec runs there over ssh and
                              # its stream is read here, so the FFT and the drawing cost this
                              # machine (poseidon --host; POSEIDON_HOST and state.json remember)
 

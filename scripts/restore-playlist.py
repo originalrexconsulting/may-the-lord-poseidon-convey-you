@@ -10,8 +10,8 @@ the mpv this leaves behind). To take a snapshot of what is playing now:
 
   scripts/restore-playlist.py --snapshot dead/playlist-$(date +%F).json
 
-With POSEIDON_HOST=tiro it talks to tiro's mpv through the socket a running
-`poseidon --host tiro` forwards here (the file names in the snapshot are tiro's).
+With POSEIDON_HOST=box it talks to the box's mpv through the socket a running
+`poseidon --host box` forwards here (the file names in the snapshot are the box's).
 """
 import json, os, socket, sys, time
 

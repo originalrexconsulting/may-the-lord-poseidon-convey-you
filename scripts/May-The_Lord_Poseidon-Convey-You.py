@@ -120,9 +120,9 @@ Keys:
                 shows what the box has; the status line shows @NAME, and says when the
                 link is down and being brought back (the music never stops for that).
                 A start with no --host that picks the box up from state.json says so on
-                the message line for a while ("playing on tiro, the box named last
+                the message line for a while ("playing on box, the box named last
                 time; --no-host plays here"): a desk gone silent because the music was
-                on a box in a cabinet is otherwise invisible (rexdev, 2026-10-06).
+                on a box in a cabinet is otherwise invisible (2026-10-06).
   (no audio)    A stream that has not started STALL_SECS after it was asked for (mpv
                 holding the track with no time position, not paused: archive.org down,
                 a station off the air) is reported on the message line in red, with
@@ -1584,7 +1584,7 @@ class KeepAwake(threading.Thread):
     lets the panel sleep.
 
     The window used to bound the light show too, counted from the last key, and that
-    is how tiro's panel went dark mid-show again on 2026-09-23: the ordinary evening
+    is how the box's panel went dark mid-show again on 2026-09-23: the ordinary evening
     here is a show started over ssh, the light show coming on by itself three minutes
     later, and nobody touching a key for hours, so the hold lapsed 90 minutes in and
     the desktop blanked the panel five minutes after that. Keys inside the light show
@@ -1622,7 +1622,7 @@ class KeepAwake(threading.Thread):
     unwinding cannot pin the inhibitor past the window it was asked for. Whatever is
     missing is skipped, and a machine with neither keeps the behaviour it had.
 
-    None of it while the lid is closed (since 2026-09-27). tiro went into a cabinet with
+    None of it while the lid is closed (since 2026-09-27). The box went into a cabinet with
     the lid shut and the light show is watched over ssh, on the machine that logged in,
     so the hold was keeping a panel lit inside a closed lid: heat for nobody. The kernel
     reports the lid switch at /proc/acpi/button/lid/*/state, readable by anyone, so
@@ -3753,7 +3753,7 @@ class App:
 
         mpv opening a URL that does not answer shows a track as current with no time
         position and not paused, and the TUI used to show it as playing for as long as it
-        took (rexdev, 2026-10-06: archive.org was down and the 1985-06-24 show sat "playing"
+        took (2026-10-06: archive.org was down and the 1985-06-24 show sat "playing"
         in silence). The stall is per track: n/b or a new play resets it, sound clears it.
         One Reach probe per 30 s tells a dead host from a slow stream.
         """
@@ -3805,7 +3805,7 @@ class App:
             self.stall_text = f"no sound after {waited:.0f} s: can't reach {where} ({r})"
 
     def host_tag(self):
-        """'  @tiro' on the status line while the player is on another box; says when the link is down."""
+        """'  @box' on the status line while the player is on another box; says when the link is down."""
         if not self.host:
             return ""
         return f"  @{self.host.name}" + ("" if self.mpv.sock else ": reconnecting")

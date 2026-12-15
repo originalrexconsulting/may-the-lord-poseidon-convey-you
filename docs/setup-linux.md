@@ -64,9 +64,18 @@ clone (gitignored), else `~/Music/dead` (what a downloaded build uses). A whole 
 
 mpv plays through PipeWire like any other app. Whatever is the default sink gets the
 music; `wpctl status` shows the sinks, `wpctl set-default <id>` picks one. A USB DAC
-should be set to follow the file's sample rate rather than resampling: see
-`AUDIO-ANSIBLE.md` for the PipeWire settings that make a Rotel A14 MKII clock to the
-source, and the `DAC nn k` readout in the status line, which reads
+should be set to follow the file's sample rate rather than resampling. This drop-in,
+`~/.config/pipewire/pipewire.conf.d/10-rates.conf`, is what makes a Rotel A14 MKII clock
+to the source (`systemctl --user restart pipewire wireplumber` after):
+
+```
+context.properties = {
+  default.clock.rate = 44100
+  default.clock.allowed-rates = [ 44100 48000 88200 96000 176400 192000 ]
+}
+```
+
+The `DAC nn k` readout in the status line shows it working: it reads
 `/proc/asound/<card>/pcm0p/sub0/hw_params` (the card name is in `HW_PARAMS` at the
 top of the TUI script; change it for another DAC).
 
@@ -101,30 +110,30 @@ commands (`play`, `now`, `back`) drive the Strawberry music player over D-Bus an
 
 ## 7. Driving a box from another machine
 
-The box wired to the DAC (tiro, say) only has to play. Run the TUI on the machine in front
+The box wired to the DAC only has to play. Run the TUI on the machine in front
 of you, with the player there:
 
 ```
-ssh tiro true                      # key auth must already work; nothing is installed on the box
-poseidon --host tiro               # the TUI here, mpv there; remembered, so plain `poseidon` keeps it
-poseidon play 1977-05-08 --host tiro   # the command line too; poseidon play status, poseidon remote
+ssh box true                      # key auth must already work; nothing is installed on the box
+poseidon --host box               # the TUI here, mpv there; remembered, so plain `poseidon` keeps it
+poseidon play 1977-05-08 --host box   # the command line too; poseidon play status, poseidon remote
 poseidon doctor                    # host ssh / mpv / parec / socket / library / DAC, in one round trip
 poseidon --no-host                 # back to playing here
 ```
 
 What runs where: mpv on the box, started with `setsid -f` over one ssh master (a `-N` child
 of the TUI; `ControlPersist=no`, so it dies with the TUI and the music does not), its control
-socket `$XDG_RUNTIME_DIR/deadtui-mpv.sock` forwarded to `deadtui-mpv@tiro.sock` here. The
+socket `$XDG_RUNTIME_DIR/deadtui-mpv.sock` forwarded to `deadtui-mpv@box.sock` here. The
 light show's `parec` runs on the box (so it needs `pulseaudio-utils`, like a local show) and
 its raw stream comes back over the same master; the FFT and the drawing happen here, so the
 box's CPU stays flat and the show trails the speakers by parec's 40 ms buffer plus up to one
 frame, as it does on the box itself. When the link drops the status line says
-`@tiro: reconnecting` and the TUI brings it back every 5 s; the box's mpv never stopped.
+`@box: reconnecting` and the TUI brings it back every 5 s; the box's mpv never stopped.
 
 What moves with the TUI: `~/.cache/deadtui/` (state, history, bookmarks) is now on this
 machine; copy `history.jsonl` and `bookmarks.json` over once if you want them. The phone
 remote (`R`) is served from this machine's address. The panel-awake hold now guards this
-machine's screen, which is where the show is. `POSEIDON_HOST=tiro` in your profile does
+machine's screen, which is where the show is. `POSEIDON_HOST=box` in your profile does
 the same as the flag. Do not name the machine you are sitting at as `--host`.
 
 Shows on the box's disk are indexed over ssh when the TUI starts and after every fetch,
