@@ -104,8 +104,8 @@ far wing lifts against the lean; all four runners in about ninety seconds) and
 the taperssection tapes under creator Jerry Garcia, since archive.org's `JGB`
 collection is Melvin Seals' band after him) and `v2026.09.14.6` (volume control: +/-
 step mpv's software gain by 5 within 0-100, m mutes, the level is remembered in
-state.json; all four runners in under two minutes) and `v2026.09.14.7` (the day's big one, three merged PRs: This day, Tours, On the air, Bookmarks, Stats and the taper's notes in the TUI; the scylla, sleestak, stealie and wall light show modes, 24 in all; the sleep timer with a fade, the phone remote on port 8402, and `poseidon play` / `poseidon remote` for a player without the TUI; all four runners and the publish job in about a minute and a half) and `v2026.09.14.8` (README screenshots for the day's menus and modes, the Sleestak warming up at real loudness, Charybdis drinking less often; the Intel Mac job failed in `make scie` when the download of its Python dropped mid-transfer, `httpx.RemoteProtocolError: Server disconnected without sending a response`, and was rerun on its own with `gh run rerun --job`, a minute; the publish job followed) and `v2026.09.15` (docs only: AUDIO-ANSIBLE.md now says the DAC re-clocks only from an idle device, a sink already RUNNING resamples into its current rate, and the section 5 check waits for SUSPENDED first; all four runners and the publish job in a minute and a quarter) and `v2026.09.15.1` (the Sleestak chase the Marshalls: Will and Holly carry the torch, each Sleestak on its own step clock with a four-phase walk, the cornered charge, the crossbow bolt, and the sea creatures in poseidon each on their own stroke; all four runners and the publish job in two and a half minutes) and `v2026.09.15.2` (Athena's olive bough is a real bough, rooted off the left edge, twigs, leaves and olives, swaying in a wind that gusts with the music, and she rides it with the talons hooked under the wood, dancing on top of the sway; the Linux x86_64 job hung in `make scie smoke-scie` a third time while the other three runners finished in under a minute, the 15-minute timeout cancelled it, `gh run rerun --failed` picked the cancelled job up on its own (`gh run rerun --job` refuses once that rerun is in progress) and it took 34 seconds; the publish job followed) and `v2026.09.17` (the light show scales with the terminal's density: shrinking the font used to shrink stars, particles, the wall and every one-dot braille trace, now they keep their size on the glass and gain resolution; the waterfall falls, newest row at the top, and the up/down arrows flip it; rain is blue; the README links Releases and says what the rig is for; all four runners in about a minute and the publish job in a quarter of one, six assets) and `v2026.09.18` (the Stealie redrawn from the 1969 design, traced from a reference image into polygons: the skull's silhouette, the thirteen-point bolt, the eye sockets, nose and teeth, the field blue and red behind the skull, the disc red and blue either side of the bolt, built as mask layers once per terminal size; and the TUI holds the panel awake while the music plays, `KeepAwake` with `xset` and a logind idle inhibitor for up to 90 minutes past the last key, since mpv has no window here to stop the screensaver from; all four runners in under a minute, the slowest the Intel Mac at 50 seconds, and the publish job in 14, six assets) and `v2026.09.19` (the panel is held awake with `xset s reset` on every poll, the way mpv does it on X11, instead of switching the screen saver and DPMS off and putting them back: xfce4-screensaver reads the X state rather than ignoring it, so `xset s off` switched the desktop's screensaver off outright, and a killed player never ran the restore, which is how tiro's panel stopped blanking for a day; nothing is switched off now, so when poseidon is not running the desktop blanks on its own timeout, on its own settings. SIGTERM and SIGHUP become the KeyboardInterrupt the UI loop already treats as quit, so a kill writes the position, stops the light show's parec child instead of orphaning it, and hands the terminal back; all four runners in 81 seconds end to end, the slowest the Intel Mac at 63, the publish job in 9, six assets) and `v2026.09.19.1` (the panel's display found through
-logind instead of `$DISPLAY`, so the hold works from tmux on a tty, which is how tiro is
+state.json; all four runners in under two minutes) and `v2026.09.14.7` (the day's big one, three merged PRs: This day, Tours, On the air, Bookmarks, Stats and the taper's notes in the TUI; the scylla, sleestak, stealie and wall light show modes, 24 in all; the sleep timer with a fade, the phone remote on port 8402, and `poseidon play` / `poseidon remote` for a player without the TUI; all four runners and the publish job in about a minute and a half) and `v2026.09.14.8` (README screenshots for the day's menus and modes, the Sleestak warming up at real loudness, Charybdis drinking less often; the Intel Mac job failed in `make scie` when the download of its Python dropped mid-transfer, `httpx.RemoteProtocolError: Server disconnected without sending a response`, and was rerun on its own with `gh run rerun --job`, a minute; the publish job followed) and `v2026.09.15` (docs only: AUDIO-ANSIBLE.md now says the DAC re-clocks only from an idle device, a sink already RUNNING resamples into its current rate, and the section 5 check waits for SUSPENDED first; all four runners and the publish job in a minute and a quarter) and `v2026.09.15.1` (the Sleestak chase the Marshalls: Will and Holly carry the torch, each Sleestak on its own step clock with a four-phase walk, the cornered charge, the crossbow bolt, and the sea creatures in poseidon each on their own stroke; all four runners and the publish job in two and a half minutes) and `v2026.09.15.2` (Athena's olive bough is a real bough, rooted off the left edge, twigs, leaves and olives, swaying in a wind that gusts with the music, and she rides it with the talons hooked under the wood, dancing on top of the sway; the Linux x86_64 job hung in `make scie smoke-scie` a third time while the other three runners finished in under a minute, the 15-minute timeout cancelled it, `gh run rerun --failed` picked the cancelled job up on its own (`gh run rerun --job` refuses once that rerun is in progress) and it took 34 seconds; the publish job followed) and `v2026.09.17` (the light show scales with the terminal's density: shrinking the font used to shrink stars, particles, the wall and every one-dot braille trace, now they keep their size on the glass and gain resolution; the waterfall falls, newest row at the top, and the up/down arrows flip it; rain is blue; the README links Releases and says what the rig is for; all four runners in about a minute and the publish job in a quarter of one, six assets) and `v2026.09.18` (the Stealie redrawn from the 1969 design, traced from a reference image into polygons: the skull's silhouette, the thirteen-point bolt, the eye sockets, nose and teeth, the field blue and red behind the skull, the disc red and blue either side of the bolt, built as mask layers once per terminal size; and the TUI holds the panel awake while the music plays, `KeepAwake` with `xset` and a logind idle inhibitor for up to 90 minutes past the last key, since mpv has no window here to stop the screensaver from; all four runners in under a minute, the slowest the Intel Mac at 50 seconds, and the publish job in 14, six assets) and `v2026.09.19` (the panel is held awake with `xset s reset` on every poll, the way mpv does it on X11, instead of switching the screen saver and DPMS off and putting them back: xfce4-screensaver reads the X state rather than ignoring it, so `xset s off` switched the desktop's screensaver off outright, and a killed player never ran the restore, which is how the box's panel stopped blanking for a day; nothing is switched off now, so when poseidon is not running the desktop blanks on its own timeout, on its own settings. SIGTERM and SIGHUP become the KeyboardInterrupt the UI loop already treats as quit, so a kill writes the position, stops the light show's parec child instead of orphaning it, and hands the terminal back; all four runners in 81 seconds end to end, the slowest the Intel Mac at 63, the publish job in 9, six assets) and `v2026.09.19.1` (the panel's display found through
+logind instead of `$DISPLAY`, so the hold works from tmux on a tty, which is how the box is
 driven; the Linux x86_64 job hung in `make scie smoke-scie` on the first attempt and again
 on the rerun, the deadlock above, and there is no release for it) and `v2026.09.19.2` (the
 same code plus Poseidon's eyes the colour of the water, cyan pair 1 instead of red, he is
@@ -118,15 +118,15 @@ first row tunes a random one; the first tag since the `smoke-scie` fix, and the 
 x86_64 job that used to hang finished in 38 seconds, the slowest the Intel Mac at 52,
 the publish job in 10, six assets) and `v2026.09.23` (the panel is held for as long as
 the light show is on the screen, the 90 minutes past the last key bounding the list view
-only, after tiro went dark mid-show again with nobody touching a key for hours; the
+only, after the box went dark mid-show again with nobody touching a key for hours; the
 little owl's markings, pale scowling brows, spots over the crown, a hooked beak, navy
 pupils and gold feet; a small touch to Althea; all four runners in 85 seconds end to end,
 the slowest the Intel Mac at 65, the publish job in 10, six assets) and `v2026.09.27` (Find a song on the
 home screen, the song index kept for good, and z streams random versions of a song; the
-panel hold stands down while the lid is closed: tiro is shut in a cabinet now with the
+panel hold stands down while the lid is closed: the box is shut in a cabinet now with the
 show watched over ssh, so `KeepAwake` reads `/proc/acpi/button/lid/*/state` on every poll
 and a closed lid releases the hold as the music stopping does, the box side, never
-suspend on the lid and `xrandr --output eDP-1 --off` at login, living in ansible-homelab;
+suspend on the lid and `xrandr --output eDP-1 --off` at login, living in the owner's Ansible playbook;
 all four runners in 114 seconds end to end, the slowest the Intel Mac at 97, the publish
 job in 8, six assets) and `v2026.09.29` (`poseidon doctor` flags an audio card parked at
 PipeWire's `off` profile — plugged in and enumerated but given no sink, so every stream
@@ -178,36 +178,36 @@ half while the Jazz channel's moved, and a wrong piece is worse than the placeho
 README says classical radio beside the Dead collection, counts the 52 stations, and
 catches up with `o` and the volume keys; all four runners in 91 seconds end to end, the
 slowest the Intel Mac at 70, the publish job in 12, six assets) and `v2026.10.04.4` (the
-player on another box: `poseidon --host tiro` runs the TUI, `play` and `remote` on the
+player on another box: `poseidon --host box` runs the TUI, `play` and `remote` on the
 machine in front of the owner while mpv runs on the box, reached over one ssh master that
 forwards the box's mpv socket here with `-O forward`, so either side adopts the same player;
 the light show's parec runs on the box too and its stream comes back over the same master,
 so the FFT and the drawing cost the controller and the box runs mpv, parec and sshd only,
 the show within a frame of the speakers as before; the box's shows on disk are indexed over
 ssh and play from there, `d` fetches onto it, `poseidon doctor` says what the box has, the
-status line says `@tiro` and `@tiro: reconnecting` while a dropped link is brought back
+status line says `@box` and `@box: reconnecting` while a dropped link is brought back
 with the music never stopping; found on the way, mpv 0.40 leaves its socket file behind on
 quit, so `Mpv.probe()` asks whether anything answers instead, and a sandbox without
 `XDG_RUNTIME_DIR` never created the directory mpv binds in; `make check-remote` runs 33
 checks against a stand-in `ssh`; the three PRs were merged into their base branches
 rather than main, so the README PR carried two of them over; all four runners in 67
 seconds end to end, the slowest the Intel Mac at 44, the publish job in 11, six assets) and
-`v2026.10.04.5` (the first run from rexdev showed `stopped  @tiro: reconnecting` and nothing
-else: rexdev's `~/.ssh/config` entry for tiro carries LocalForward lines the interactive
+`v2026.10.04.5` (the first run from the desk machine showed `stopped  @box: reconnecting` and nothing
+else: the desk machine's `~/.ssh/config` entry for the box carries LocalForward lines the interactive
 session already held, the TUI's master inherited them, could not bind the ports and, with
 `ExitOnForwardFailure`, exited before forwarding the mpv socket; `ClearAllForwardings=yes` on
 every connection the TUI opens; the reason now stays on the message row in red until the box
 answers and each retry restarts a player a rebooted box lost; `poseidon stop | pause | next |
 prev | status` without the `play`; all four runners in 74 seconds end to end, the slowest the
 Intel Mac at 57, the publish job in 9, six assets) and `v2026.10.04.6` (the show's keys sat dead
-from rexdev: its title bar asked `mpv.status()` every frame, twelve `get_property` round trips
+from the desk machine: its title bar asked `mpv.status()` every frame, twelve `get_property` round trips
 each over the forwarded socket, and a stalled link made every one wait out three seconds;
 `Mpv.get_many()` pipelines the twelve into one round trip, the title bar keeps the answer for
 half a second, and over the link three silent seconds mark the socket dead so the reconnect
 takes over; locally fifty status calls went from 12 to 6 ms; all four runners in 132 seconds
 end to end, the slowest the Intel Mac at 113, the publish job in 10, six assets) and
-`v2026.10.04.7` (two mpvs on tiro on the same socket, the music on the one nobody could
-reach: a restart from rexdev failed to adopt the player, took "nothing answers" at its word,
+`v2026.10.04.7` (two mpvs on the box on the same socket, the music on the one nobody could
+reach: a restart from the desk machine failed to adopt the player, took "nothing answers" at its word,
 `rm -f`'d the box's socket and started another; `Mpv.probe()` stopped at the first newline
 and mpv broadcasts its events to a fresh client, so a live player changing tracks read as
 absent one probe in a hundred, and a stalled link read the same; the probe now reads on
@@ -226,8 +226,8 @@ of calling the orchestra the composer; Rondo's Icecast titles arrive as UTF-8 re
 Latin-1, "JoÃ£o Pires", and a latin-1 round-trip repairs them where the bytes survived; NPO
 named the conductor twice when the same person sat in two fields; all four runners in 77
 seconds end to end, the slowest the Intel Mac at 58, the publish job in 11, six assets) and `v2026.10.06.1` (a start with no `--host` that takes the box from state.json says so
-on the message line, "playing on tiro, the box named last time (--no-host plays here)", after
-rexdev's desk sat silent with the music in the cabinet; and a stream with no sound twelve
+on the message line, "playing on box, the box named last time (--no-host plays here)", after
+the desk sat silent with the music in the cabinet; and a stream with no sound twelve
 seconds after it was asked for is reported in red, with one HEAD at the stream's host to tell
 "can't reach archive.org (timed out)" from "archive.org answers, the stream has not started",
 and "mpv could not open archive.org and stopped" when mpv drops the track, after archive.org

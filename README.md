@@ -1,5 +1,7 @@
 # May The Lord Poseidon Convey You
 
+*A weekend project, built entirely with Claude Code, with no review process.*
+
 A terminal player for the archive.org Grateful Dead collection and for classical, college
 and public radio streams, and the audio plumbing around it. Stock Python 3 (curses), mpv, PipeWire. No pip: run the scripts
 from a clone, or download one self-contained build from
@@ -9,7 +11,7 @@ It looks like a toy and it is a listening rig. The purpose is more serious than 
 light show suggests: play good music as losslessly as the source allows, and make
 choosing it instant. Fetched shows play as FLAC from disk, streams take the FLAC
 source when the archive offers one, and PipeWire follows the file's rate to the DAC
-instead of resampling (`AUDIO-ANSIBLE.md` is that setup). Picking a show is a keypress
+instead of resampling (`docs/setup-linux.md` has that setup). Picking a show is a keypress
 in a terminal that already has the list: no web page, no phone app, nothing that
 thinks for a second before every screen. Everything else here sits on top of that.
 
@@ -18,7 +20,7 @@ scripts/poseidon.py                           # one door to every tool: bare = t
                                               # poseidon gdarchive|deadviz|radio|restore-playlist ..., poseidon doctor,
                                               # poseidon play 1977-05-08 (no TUI; random, an identifier, radio <station|random>, stop),
                                               # poseidon remote (the phone remote for a player started that way),
-                                              # poseidon --host tiro (the player is on another box: mpv there, the TUI and
+                                              # poseidon --host box (the player is on another box: mpv there, the TUI and
                                               # the light show here, over one ssh connection)
 scripts/May-The_Lord_Poseidon-Convey-You.py   # the TUI (scripts/deadtui.py is a symlink)
 scripts/gdarchive.py                          # search and download shows, tag them, shn -> flac
@@ -47,10 +49,16 @@ remote on the LAN (`R`: play, pause, next, seek, volume, sleep and the queue on 
 Browse tab with the TUI's own menus, so the phone can pick a new show or station, and read the
 taper's notes and reviews with ⓘ);
 adopts an mpv it finds already running (q keeps the music, Q stops it); drives the player
-on another box over ssh (`--host tiro`: mpv and its parec run there, the TUI and the light
+on another box over ssh (`--host box`: mpv and its parec run there, the TUI and the light
 show here, in sync, the box's CPU flat, its shows on disk still playing lossless and `d`
 still fetching onto it); and starts with Poseidon, trident raised. `poseidon play 1977-05-08` plays without the TUI, so cron can
 run `poseidon play random` at seven and `poseidon play stop` at eight.
+
+**The phone remote has no password.** It is off until you press `R`, and it only takes the
+player's own commands (play, pause, skip, volume, sleep, pick a show): it cannot run a
+command, download a show, or read your files. While it is on, anything on your network that can reach port 8402 can
+send those commands, and that includes a web page open in a browser on that network. Turn it on
+only on a network you trust.
 
 ## Screenshots
 
@@ -284,7 +292,7 @@ Shows fetched with `d` land in `~/Music/dead`; `POSEIDON_LIBRARY=/path/to/dead` 
 the library. From a clone the library is `dead/` next to `scripts/`.
 
 **Or drive it from another machine.** If the box wired to the DAC is shut in a cabinet, run the
-TUI where you are sitting: `poseidon --host tiro` (ssh key auth to the box; nothing to install
+TUI where you are sitting: `poseidon --host box` (ssh key auth to the box; nothing to install
 there beyond mpv and `pulseaudio-utils`). mpv runs on the box, reached over one ssh connection;
 the light show's `parec` runs there too and its stream comes back over the same connection, so
 the FFT and the drawing cost your machine and the box stays idle, the show within a frame of the
@@ -316,7 +324,7 @@ done.
 
 `SYSTEM.md` is the reference: the setup, every key, every script, and the
 facts about archive.org that shape what you get (soundboards stream only,
-audience tapes download lossless). `AUDIO-ANSIBLE.md` is the spec for the
+audience tapes download lossless). `docs/setup-linux.md` has the
 PipeWire side.
 
 ## Endorsement

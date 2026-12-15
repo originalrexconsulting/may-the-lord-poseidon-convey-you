@@ -15,7 +15,7 @@ A symlink named after a tool (gdarchive, deadtui, ...) runs that tool directly.
   poseidon doctor                           # what this build is, what it found
   POSEIDON_LIBRARY=/path/to/dead poseidon   # where shows are kept (default: dead/ beside
                                             # scripts/ in a checkout, else ~/Music/dead)
-  poseidon --host tiro                      # the player is on another box: mpv (and the light show's
+  poseidon --host box                      # the player is on another box: mpv (and the light show's
                                             # parec) run there over ssh, the TUI and the show here.
                                             # Works with every verb; remembered, --no-host forgets.
                                             # --host-library and --host-fetch say where its shows
@@ -241,7 +241,7 @@ class Host:
         answer (the link). Asked before anything would replace the player: a probe through the
         forward says "nothing there" for a stalled link or a reply that came behind one of mpv's
         broadcast events, and on that word the socket was unlinked and a second mpv started over
-        the one still playing (tiro, 2026-10-04: two mpvs, the music on the one nobody could reach)."""
+        the one still playing (2026-10-04: two mpvs, the music on the one nobody could reach)."""
         # anchored on the mpv word so the shell carrying this very command line does not match itself
         pat = "(^|/)mpv .*--input-ipc-server=" + re.escape(self.remote_sock) + "( |$)"
         r = self.run("pgrep -f -- " + shlex.quote(pat) + " >/dev/null")
@@ -554,8 +554,8 @@ def _audio_check_source():
 
 def _remote_audio_status(h):
     """The audio check, and its fix, on the box: `doctor --host` is run from the chair the music
-    is heard from, and the amp with no sink is on the box (the Rotel, 2026-10-04, from rexdev:
-    the local check said every card was fine while tiro played to its own speakers). The box's
+    is heard from, and the amp with no sink is on the box (the Rotel, 2026-10-04, from the desk machine:
+    the local check said every card was fine while the box played to its own speakers). The box's
     python3 runs the section above from stdin; nothing is installed there."""
     try:
         r = h.run("python3 -", timeout=45, input=_audio_check_source())
