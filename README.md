@@ -129,7 +129,9 @@ matrix lights one crystal per band, and a beat flashes his eyes. With music he i
 he grooves, hips going, one foot tapping. Give him a steady beat and he gets down: a squat on
 every beat, hips swinging wide, feet stepping, hands dancing, a new move every eight beats, each
 ending in a turn on his axis. Half the time he is working his mojo, hands weaving round each
-other in front of him at the pace of the playing, apart and together again.
+other in front of him at the pace of the playing, apart and together again. He does not just
+face you, either: he turns from side to side, sways, shimmies his shoulders, hops and leaps, and
+now and then turns right to one side and reaches both arms out in a wave.
 
 <img src="docs/screenshots/enik.svg" width="900" alt="Enik down low in a squat, knees out, hands weaving together in front of his tunic, his shadow on the floor under him">
 
