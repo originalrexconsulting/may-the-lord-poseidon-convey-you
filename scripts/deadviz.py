@@ -39,7 +39,7 @@ Modes:
              time. Three beats in a row and he gets down: every beat drops him
              into a squat, knees out, the hips swing wide, a foot comes up on
              each beat, and the hands dance too; every eight beats the move
-             changes (the bounce, arms pumping; down low; the side step; the wave; his
+             changes (the bounce, arms pumping; down low; the side step; the wave; the swim; his
              mojo, the hands weaving round each other in front of him at the pace
              of the playing, apart and together again), and at the end of every
              eight he turns once round on his axis. Three seconds without a beat
@@ -47,7 +47,9 @@ Modes:
              turns from one side to the other and back, sways over his feet,
              shimmies his shoulders now and then, hops (a leap when he is down),
              and for the wave turns right to one side, both arms reaching out
-             level with a ripple running down them. The bass opens the time doorway
+             level with a ripple running down them, or swims, the
+             arms out in front nearly side by side, one light stroke after the
+             other. Only silence stops him, not a soft passage. The bass opens the time doorway
              behind him, the treble lights the crystal matrix (one crystal per
              band), a beat flashes his eyes and he hisses; silence stops him,
              arms down, and the doorway will not open
@@ -1217,12 +1219,12 @@ class Viz:
             "x": 0.5, "dir": 1, "phase": 0, "tick": -1, "arm": [70.0, 70.0], "fore": [40.0, 40.0],
             "lean": 0.0, "look": 0.0, "quiet": 0.0, "hiss": 0, "say": None, "say_until": 0.0,
             "bob": 0.0, "swing": 0.0, "crystals": np.zeros(BANDS),
-            "groove": 0.0, "dance": False, "beat_prev": 0.0, "beat_at": -1.0, "beats": 0, "kick": 0.0, "dip": 0.0, "hip": 0.0, "ival": 0.55, "turn_at": -9.0, "weave": 0.0, "down": 0.0, "yaw": 0.0, "sway": 0.0, "shim": 0.0, "reach": 0.0, "hop_at": -9.0, "hop_h": 0.0})
+            "groove": 0.0, "dance": False, "beat_prev": 0.0, "beat_at": -1.0, "beats": 0, "kick": 0.0, "dip": 0.0, "hip": 0.0, "ival": 0.55, "turn_at": -9.0, "weave": 0.0, "down": 0.0, "yaw": 0.0, "sway": 0.0, "shim": 0.0, "reach": 0.0, "hop_at": -9.0, "hop_h": 0.0, "swim": 0.0})
         cv = Canvas(h, w)
         gw, gh = cv.gw, cv.gh
         # the beat: a real one tops the groove up, and it drains in about three seconds without one. When none
         # comes he keeps his own time, a soft beat a little late, so there is always something to tap a foot to
-        st["quiet"] = st["quiet"] + 1 / FPS if an.rms < 0.05 else 0.0
+        st["quiet"] = st["quiet"] + 1 / FPS if an.rms < 0.004 else 0.0   # silence, not a soft passage: a pianissimo still has him dancing
         quiet = st["quiet"] > 2
         since = t - st["beat_at"]
         hit = an.beat > 0.3 and st["beat_prev"] <= 0.3 and since > 0.25
@@ -1250,9 +1252,10 @@ class Viz:
         down = st["down"]                                      # 0 just grooving .. 1 all the way down
         n = st["beats"]
         side = 1 if n % 2 else -1
-        move = (n // 8) % 5 if down > 0.5 else -1              # 0 the bounce, 1 down low and weaving, 2 the side step, 3 the mojo, 4 the wave; -1 grooving
+        move = (n // 8) % 6 if down > 0.5 else -1              # 0 the bounce, 1 down low and weaving, 2 the side step, 3 the mojo, 4 the wave, 5 the swim; -1 grooving
         low = move == 1 and n % 4 < 2                          # down for two beats, up for two
-        wave = move == 4 or (move < 0 and (n // 8) % 2 == 1)   # the wave: turned to one side, both arms reaching out, a ripple running down them
+        wave = move == 4 or (move < 0 and (n // 8) % 4 == 1)   # the wave: turned to one side, both arms reaching out, a ripple running down them
+        swim = move == 5 or (move < 0 and (n // 8) % 4 == 3)   # the swim: turned to one side, arms out in front and nearly side by side, one stroke after the other, lightly
         frac = min(1.0, (t - st["beat_at"]) / st["ival"])      # how far through the beat
         bp = n + frac
         if not quiet:
@@ -1270,17 +1273,21 @@ class Viz:
             # each beat, and right round to the side for the wave. His whole body sways over his feet, one way
             # for two beats and back for two, and now and then the shoulders shimmy, twice to the beat
             facing = math.sin(math.pi * bp / 8)
-            yaw = math.copysign(0.95, facing) if wave else 0.55 * facing + 0.12 * side
+            yaw = math.copysign(0.95, facing) if wave or swim else 0.55 * facing + 0.12 * side
             st["yaw"] += (yaw - st["yaw"]) * 0.12
             st["sway"] += (0.04 * math.sin(math.pi * bp / 2) - st["sway"]) * 0.3
-            st["shim"] += ((1.0 if (n // 4) % 3 == 1 and not wave else 0.0) - st["shim"]) * 0.2
-            st["reach"] += ((1.3 if wave else 0.25) - st["reach"]) * 0.2
+            st["shim"] += ((1.0 if (n // 4) % 3 == 1 and not wave and not swim else 0.0) - st["shim"]) * 0.2
+            st["reach"] += ((1.3 if wave or swim else 0.25) - st["reach"]) * 0.2
+            st["swim"] += ((1.0 if swim else 0.0) - st["swim"]) * 0.2
             st["x"] = min(0.75, max(0.25, st["x"] + math.sin(st["yaw"]) * 0.0012 - (st["x"] - 0.5) * 0.004))   # he drifts the way he faces, never far from the doorway
             for i, sx in enumerate((-1, 1)):
                 up = sx == side
                 if wave:                                       # arms out level, the ripple a little later in the forearm, and in the far arm
                     arm = 82 + 14 * math.sin(st["weave"] + i * 0.5)
                     fore = 30 * math.sin(st["weave"] - 1.3 + i * 0.5)
+                elif swim:                                     # each arm goes round a small circle, up and over and forward, the other half a stroke behind
+                    arm = 78 + 24 * math.sin(st["weave"] * 0.7 + i * math.pi)
+                    fore = 10 + 28 * math.cos(st["weave"] * 0.7 + i * math.pi)
                 elif move == 0:                                  # arms pump in opposition, elbows bent
                     arm, fore = (105, 65) if up else (40, 80)
                 elif move == 2:                                # both arms swing the way he steps
@@ -1303,7 +1310,7 @@ class Viz:
             st["dip"] *= 0.8
             st["hip"] *= 0.8
             st["lean"] = 0.0
-            for k in ("yaw", "sway", "shim", "reach"):
+            for k in ("yaw", "sway", "shim", "reach", "swim"):
                 st[k] *= 0.85
             st["arm"] = [max(20.0, a - 2.5) for a in st["arm"]]
             st["fore"] = [max(-20.0, f - 2.5) for f in st["fore"]]
@@ -1442,9 +1449,10 @@ class Viz:
             cv.ellipse(*b, wb * H / 2, wb * H / 2, col)
         # the arms live in three dimensions: each bone swings out to his side by its angle, then forward by the
         # reach, so turned to the side we see them stretch out in front of him. The far limb is the darker one
-        cr, sr = math.cos(st["reach"]), math.sin(st["reach"])
         for i, sx in sorted(enumerate((-1, 1)), key=lambda e: -e[1] * sn):   # far arm first
             col = skin * (0.7 if sx * sn > 0.15 else 1.0)
+            reach = st["reach"] + st["swim"] * 0.2 * math.cos(st["weave"] * 0.7 + i * math.pi)   # swimming, the arm stretches forward as it comes over
+            cr, sr = math.cos(reach), math.sin(reach)
             a1 = math.radians(st["arm"][i])
             a2 = math.radians(st["arm"][i] + st["fore"][i])
             su, sv = sx * 0.19, 0.36
