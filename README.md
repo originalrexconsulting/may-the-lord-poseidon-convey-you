@@ -134,7 +134,7 @@ face you, either: he turns from side to side, sways, shimmies his shoulders, hop
 now and then turns right to one side and reaches both arms out, in a wave or a light swimming
 stroke. Only silence stops him; a soft passage does not.
 
-<img src="docs/screenshots/enik.svg" width="900" alt="Enik down low in a squat, knees out, hands weaving together in front of his tunic, his shadow on the floor under him">
+<img src="docs/screenshots/enik.svg" width="900" alt="Enik turned to one side in mid-step, both arms reaching out in front of him, his face in profile, his shadow on the floor">
 
 Polyphemus at home: Poseidon's son, and the reason the Lord Poseidon won't convey anyone, or Nobody. He breathes with the bass, his eye follows the loudest band, and on a
 big beat he picks a man out of the flock. Leave the music off long enough and Nobody

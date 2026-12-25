@@ -274,7 +274,15 @@ assets) and `v2026.12.24.1` (Enik after the owner watched him, PR #107: one spik
 a tunic that stops at the hips; the boogie in the hips, the cloth only following; a grimace in
 the deep squat; a turn on his axis at the end of every eight beats; the hands weaving round
 each other at the pace of the playing, apart and together again; a deeper, wider squat; 89
-seconds end to end, the slowest the Intel Mac at 48, the publish job in 34, six assets).
+seconds end to end, the slowest the Intel Mac at 48, the publish job in 34, six assets) and
+`v2026.12.24.3` (Enik never still, PR #1 of the re-created repository: with music he always
+grooves, a bounce, the hips going, one foot tapping, keeping his own time when no beat comes,
+and three beats in a row get him down, the squat, the steps, the hands; six moves now, the wave
+and the swim among them, arms reaching out in front with depth of their own; he turns from side
+to side instead of facing the viewer, sways, shimmies his shoulders, hops and leaps; limbs with
+girth, lit from the left, a shadow on the floor; and only silence stops him, where a soft
+classical passage used to; the costume lumber is gone; 93 seconds end to end, the slowest the
+Intel Mac at 71, the publish job in 14, six assets).
 
 ## If CI cannot publish
 
