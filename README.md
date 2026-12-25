@@ -124,12 +124,14 @@ drops by.
 
 <img src="docs/screenshots/poseidon.svg" width="900" alt="Poseidon swims a night sea; a shark, a dolphin and a jellyfish pass">
 
-Enik the Altrusian, head to foot and moving the way the costume did:
-the bass opens the time doorway behind him, the crystal matrix lights one crystal per
-band, and a beat flashes his eyes. Give him a steady beat and he boogies: a squat on
-every beat, hips swinging side to side, arms pumping, a new move every eight, each ending in a turn on his axis. Half the time he is working his mojo: hands weaving round each other in front of him at the pace of the playing, apart and together again.
+Enik the Altrusian, head to foot. The bass opens the time doorway behind him, the crystal
+matrix lights one crystal per band, and a beat flashes his eyes. With music he is never still:
+he grooves, hips going, one foot tapping. Give him a steady beat and he gets down: a squat on
+every beat, hips swinging wide, feet stepping, hands dancing, a new move every eight beats, each
+ending in a turn on his axis. Half the time he is working his mojo, hands weaving round each
+other in front of him at the pace of the playing, apart and together again.
 
-<img src="docs/screenshots/enik.svg" width="900" alt="Enik down low in a squat, knees out, hands weaving together in front of his tunic, the doorway's rings in his eyes">
+<img src="docs/screenshots/enik.svg" width="900" alt="Enik down low in a squat, knees out, hands weaving together in front of his tunic, his shadow on the floor under him">
 
 Polyphemus at home: Poseidon's son, and the reason the Lord Poseidon won't convey anyone, or Nobody. He breathes with the bass, his eye follows the loudest band, and on a
 big beat he picks a man out of the flock. Leave the music off long enough and Nobody

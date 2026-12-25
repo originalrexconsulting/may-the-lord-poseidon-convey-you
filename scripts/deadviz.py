@@ -33,19 +33,20 @@ Modes:
              beat brings him back up. Company drops by now and then, never all at
              once: sharks (more with the bass), a whale that spouts, dolphins that
              jump on the beat, drifting jellyfish, a crab on the bottom
-  enik       Enik the Altrusian, head to foot, lumbering the way the costume did:
-             the pose only changes four times a second, in angular jolts, and a
-             step lands on the beat. The bass opens the time doorway behind him,
-             the treble lights the crystal matrix (one crystal per band), a beat
-             flashes his eyes and he hisses; quiet music stops him, arms down,
-             and the doorway will not open. Three beats in a row and he boogies:
-             every beat drops him into a squat, knees out, feet planted, hips to
-             one side then the other, arms pumping, the tunic following; every
-             eight beats the move changes (the bounce; down low; the side step;
-             his mojo, the hands weaving round each other in front of him at the
-             pace of the playing, apart and together again), and at the end
-             of every eight he turns once round on his axis.
-             Three seconds without a beat and he is back to the lumber
+  enik       Enik the Altrusian, head to foot, and with music he is never still.
+             Grooving, he bounces a little, his hips go side to side, his arms
+             hang loose and one foot taps; with no beat to go by he keeps his own
+             time. Three beats in a row and he gets down: every beat drops him
+             into a squat, knees out, the hips swing wide, a foot comes up on
+             each beat, and the hands dance too; every eight beats the move
+             changes (the bounce, arms pumping; down low; the side step; his
+             mojo, the hands weaving round each other in front of him at the pace
+             of the playing, apart and together again), and at the end of every
+             eight he turns once round on his axis. Three seconds without a beat
+             and he eases back to the groove. The bass opens the time doorway
+             behind him, the treble lights the crystal matrix (one crystal per
+             band), a beat flashes his eyes and he hisses; silence stops him,
+             arms down, and the doorway will not open
   cyclops    Polyphemus lounges in his cave, breathing with the bass, his one eye on
              the loudest band. Sheep graze at his feet (more with the treble); a few
              are men, some of them hiding underneath. A big beat and he reaches down,
@@ -1212,44 +1213,48 @@ class Viz:
             "x": 0.5, "dir": 1, "phase": 0, "tick": -1, "arm": [70.0, 70.0], "fore": [40.0, 40.0],
             "lean": 0.0, "look": 0.0, "quiet": 0.0, "hiss": 0, "say": None, "say_until": 0.0,
             "bob": 0.0, "swing": 0.0, "crystals": np.zeros(BANDS),
-            "groove": 0.0, "dance": False, "beat_prev": 0.0, "beat_at": -1.0, "beats": 0, "kick": 0.0, "dip": 0.0, "hip": 0.0, "ival": 0.55, "turn_at": -9.0, "weave": 0.0})
+            "groove": 0.0, "dance": False, "beat_prev": 0.0, "beat_at": -1.0, "beats": 0, "kick": 0.0, "dip": 0.0, "hip": 0.0, "ival": 0.55, "turn_at": -9.0, "weave": 0.0, "down": 0.0})
         cv = Canvas(h, w)
         gw, gh = cv.gw, cv.gh
-        # the groove: every beat that lands tops it up, and it drains in about three seconds without one
-        hit = an.beat > 0.3 and st["beat_prev"] <= 0.3 and t - st["beat_at"] > 0.25
-        st["beat_prev"] = an.beat
-        st["groove"] *= 0.985
-        if hit:
-            st["ival"] = min(1.0, max(0.3, t - st["beat_at"]))   # how long a beat is just now
-            st["beat_at"] = t
-            st["beats"] += 1
-            if st["dance"] and st["beats"] % 8 == 6:
-                st["turn_at"] = t                              # the last two beats of every eight: round he goes
-            st["groove"] = min(1.0, st["groove"] + 0.25)
-            st["kick"] = min(1.0, 0.75 + an.beat * 0.5)
-        # the pose changes only on the tick, four times a second, and each change is a jolt
-        tick = int(t * 4)
-        moved = tick != st["tick"]
+        # the beat: a real one tops the groove up, and it drains in about three seconds without one. When none
+        # comes he keeps his own time, a soft beat a little late, so there is always something to tap a foot to
         st["quiet"] = st["quiet"] + 1 / FPS if an.rms < 0.05 else 0.0
         quiet = st["quiet"] > 2
-        if quiet:
-            st["groove"] = 0.0
+        since = t - st["beat_at"]
+        hit = an.beat > 0.3 and st["beat_prev"] <= 0.3 and since > 0.25
+        soft = not hit and not quiet and since > st["ival"] * 1.1
+        st["beat_prev"] = an.beat
+        st["groove"] = 0.0 if quiet else st["groove"] * 0.985
+        if hit or soft:
+            if hit and 0.3 < since < 1.0:
+                st["ival"] = since                             # how long a beat is just now
+            st["beat_at"] = t
+            st["beats"] += 1
+            st["kick"] = min(1.0, 0.75 + an.beat * 0.5) if hit else 0.6
+            if hit:
+                st["groove"] = min(1.0, st["groove"] + 0.25)
+                if an.beat > 0.4 and st["hiss"] <= 0:
+                    st["hiss"] = 10
+            if st["dance"] and st["beats"] % 8 == 6:
+                st["turn_at"] = t                              # the last two beats of every eight: round he goes
         was = st["dance"]
-        dance = st["dance"] = st["groove"] > (0.3 if was else 0.6)   # three beats in a row start him, three seconds without stop him
-        if dance:
-            # the boogie: no tick, he moves every frame. The beat pushes his hips down and they spring back
-            # before the next one; the beat count picks the side and, every eight, the move
-            n = st["beats"]
-            move = (n // 8) % 4                                # 0 the bounce, 1 down low and weaving, 2 the side step, 3 the mojo
-            side = 1 if n % 2 else -1
-            low = move == 1 and n % 4 < 2                      # down for two beats, up for two
+        dance = st["dance"] = st["groove"] > (0.3 if was else 0.6)   # three beats in a row and he gets down, three seconds without and he eases off
+        st["down"] += ((1.0 if dance else 0.0) - st["down"]) * 0.1
+        down = st["down"]                                      # 0 just grooving .. 1 all the way down
+        n = st["beats"]
+        side = 1 if n % 2 else -1
+        move = (n // 8) % 4 if down > 0.5 else -1              # 0 the bounce, 1 down low and weaving, 2 the side step, 3 the mojo; -1 grooving
+        low = move == 1 and n % 4 < 2                          # down for two beats, up for two
+        if not quiet:
+            # with music he is never still. Grooving: a small bounce, the hips going a little, arms loose, one foot
+            # tapping. Down: the beat pushes his hips into a squat and they spring back before the next one, the
+            # hands dance, and every eight beats the move changes
             st["kick"] *= 0.9
             st["dip"] += (max(st["kick"], 0.9 if low else 0.0) - st["dip"]) * 0.7
-            st["phase"] = 0
             st["look"] = side * 0.012
             # the boogie is in the hips: they swing out to the side of the beat, further on a hard one, and the
             # shoulders go a little the other way
-            st["hip"] += (side * ((0.095 if move == 2 else 0.075) + st["kick"] * 0.03) - st["hip"]) * 0.35
+            st["hip"] += (side * (0.035 + down * (0.06 if move == 2 else 0.04) + st["kick"] * 0.03 * down) - st["hip"]) * 0.35
             st["lean"] += (-side * 0.03 - st["lean"]) * 0.35
             for i, sx in enumerate((-1, 1)):
                 up = sx == side
@@ -1257,46 +1262,27 @@ class Viz:
                     arm, fore = (105, 65) if up else (40, 80)
                 elif move == 2:                                # both arms swing the way he steps
                     arm, fore = 75 + sx * side * 30, 30
-                else:                                          # working his mojo: the hands weave round each other in front of him,
+                elif move > 0:                                 # working his mojo: the hands weave round each other in front of him,
                     ph = st["weave"] + i * math.pi             # drift apart, and come back together
                     apart = max(0.0, math.sin(st["weave"] / 3)) ** 2
                     arm = 12 + apart * 70 + 10 * math.cos(ph)
                     fore = -105 + apart * 110 + 28 * math.sin(ph)
-                st["arm"][i] += (arm - st["dip"] * 15 - st["arm"][i]) * 0.4
+                else:                                          # grooving: arms loose at his sides, swinging with the hips, the forearms nodding on the beat
+                    arm, fore = 28 + sx * side * 8, 30 + st["kick"] * 30
+                st["arm"][i] += (arm - st["dip"] * 15 * down - st["arm"][i]) * 0.4
                 st["fore"][i] += (fore - st["fore"][i]) * 0.4
             st["weave"] += 0.12 + (an.mid + an.treble) * 0.35 + st["kick"] * 0.15   # the weaving goes at the pace of the playing
             if move == 2:                                      # the side step carries him across the floor
                 st["x"] += st["dir"] * 0.004
                 if st["x"] > 0.78 or st["x"] < 0.22:
                     st["dir"] *= -1
-        else:
+        else:                                                  # nothing to hear: he stops, arms down
             st["dip"] *= 0.8
             st["hip"] *= 0.8
-        if moved:
-            st["tick"] = tick
-            if dance:
-                pass
-            elif not quiet:
-                st["phase"] = (st["phase"] + 1 + (1 if an.beat > 0.3 else 0)) % 8   # a beat lands a step early
-                jolt = 8 + an.beat * 25
-                for i in range(2):
-                    st["arm"][i] = float(np.clip(70 + self.rng.integers(-1, 2) * jolt + an.beat * 15, 40, 100))
-                    st["fore"][i] = float(np.clip(40 + self.rng.integers(-1, 2) * jolt - an.beat * 20, -10, 80))
-                st["lean"] = float(self.rng.integers(-1, 2)) * (0.02 + an.beat * 0.04)
-                step = 0.012 + an.rms * 0.03
-                st["x"] += st["dir"] * step
-                if st["x"] > 0.78 or st["x"] < 0.22:
-                    st["dir"] *= -1
-                    st["look"] = 0.0
-                else:
-                    st["look"] = st["dir"] * 0.012
-            else:                                              # nothing to hear: he stops, arms down
-                st["arm"] = [max(20.0, a - 10) for a in st["arm"]]
-                st["fore"] = [max(-20.0, f - 10) for f in st["fore"]]
-                st["lean"] = 0.0
-            if an.beat > 0.4 and st["hiss"] <= 0:
-                st["hiss"] = 10
-            if quiet and t > st["say_until"]:
+            st["lean"] = 0.0
+            st["arm"] = [max(20.0, a - 2.5) for a in st["arm"]]
+            st["fore"] = [max(-20.0, f - 2.5) for f in st["fore"]]
+            if t > st["say_until"]:
                 st["say"] = self.ENIK_SAYS[int(self.rng.integers(len(self.ENIK_SAYS)))] if self.rng.random() < 0.5 else None
                 st["say_until"] = t + 6
         st["hiss"] = max(0, st["hiss"] - 1)
@@ -1306,11 +1292,7 @@ class Viz:
                  gw / 1.05)
         top = floor * 4 - 2 - H
         cx0 = st["x"] * gw
-        ph = st["phase"]
-        lift_l = (0, 0.5, 1, 0.5, 0, 0, 0, 0)[ph]              # which foot is off the ground, quantised
-        lift_r = (0, 0, 0, 0, 0, 0.5, 1, 0.5)[ph]
-        bob = -(lift_l + lift_r) * 0.015 * H + st["dip"] * 0.22 * H   # he rises a little on the lifted step, and squats on the beat
-        sway = (lift_l - lift_r) * 0.035 * H                   # weight over the standing leg
+        bob = st["dip"] * (0.06 + 0.16 * down) * H             # a bounce when he grooves, a squat when he is down
         lean = st["lean"] * H
 
         # the turn: he goes round on his axis in two beats. From the front that is his width closing to a profile
@@ -1325,7 +1307,7 @@ class Viz:
         zf = [0.0]                                             # how far in front of his axis the thing being drawn is
 
         def P(u, v):                                          # figure units -> canvas dots
-            return cx0 + sway + (u * c + zf[0] * sn) * H + v * lean, top + bob + v * H
+            return cx0 + (u * c + zf[0] * sn) * H + v * lean, top + bob + v * H
         # ---- the time doorway behind him: three broken rings that open with the bass
         door = Canvas(h, w)
         dcx, dcy = P(0, 0.42)
@@ -1418,22 +1400,27 @@ class Viz:
         gx, gy = P(0, 0.405)
         gem.ellipse(gx, gy, 0.035 * H, 0.035 * H, (self.hue + 0.5) % 1.0)
         arms = Canvas(h, w)                                    # their own layer: in front of the tunic when the hands come together
-        # arms: stiff, out and up, jointed at angles that only change on the tick
+        # limbs have girth: each bone is a tapered slab with a round joint, thicker at the body end
+        def limb(cv, a, b, wa, wb):
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+            nx, ny = -(b[1] - a[1]) / L * H / 2, (b[0] - a[0]) / L * H / 2
+            cv.poly([(a[0] + nx * wa, a[1] + ny * wa), (a[0] - nx * wa, a[1] - ny * wa),
+                     (b[0] - nx * wb, b[1] - ny * wb), (b[0] + nx * wb, b[1] + ny * wb)], skin)
+            cv.ellipse(*b, wb * H / 2, wb * H / 2, skin)
         for i, sx in enumerate((-1, 1)):
             a1 = math.radians(st["arm"][i])
             a2 = math.radians(st["arm"][i] + st["fore"][i])
             s0 = P(sx * 0.19, 0.36)
             e = (s0[0] + sx * c * math.sin(a1) * 0.19 * H, s0[1] + math.cos(a1) * 0.19 * H)
             hnd = (e[0] + sx * c * math.sin(a2) * 0.18 * H, e[1] + math.cos(a2) * 0.18 * H)
-            arms.line(*s0, *e, skin, width=lw + 1)
-            arms.line(*e, *hnd, skin, width=lw)
+            arms.ellipse(*s0, 0.022 * H, 0.022 * H, skin)        # the shoulder
+            limb(arms, s0, e, 0.04, 0.032)
+            limb(arms, e, hnd, 0.03, 0.024)
             arms.ellipse(*hnd, 0.028 * H, 0.028 * H, skin)       # a tortoise's hand: a stubby pad, three short blunt claws
             for k in (-1, 0, 1):
                 ca = a2 + k * 0.55
                 arms.line(hnd[0] + sx * c * math.sin(ca) * 0.02 * H, hnd[1] + math.cos(ca) * 0.02 * H,
                           hnd[0] + sx * c * math.sin(ca) * 0.05 * H, hnd[1] + math.cos(ca) * 0.05 * H, skin * 0.8, width=lw)
-        # legs: the lifted one bends at the knee, out to the side, and the foot comes up
-        squat = dance or st["dip"] > 0.02
 
         def paw(fx, fy, sx):                                   # a tortoise's foot: a broad round pad, flat on the floor, three blunt nails
             px = fx + sx * 0.025 * H
@@ -1442,32 +1429,45 @@ class Viz:
                 body.line(px - half, yy, px + half, yy, skin)
             for k in (-1, 0, 1):
                 shade.blob(px + sx * 0.03 * H + k * 0.018 * H, fy - 1, size=lw)
-        for sx, lift in ((-1, lift_l), (1, lift_r)):
+        # legs: the hips ride on two equal bones, so the knee is halfway down and out to the side. Grooving, one
+        # foot taps: up between beats, down on the beat. Down, he steps: the foot on the side of the beat comes up
+        frac = min(1.0, (t - st["beat_at"]) / st["ival"])
+        for sx in (-1, 1):
             hip = P(sx * 0.08, 0.64)
             hip = (hip[0] + st["hip"] * H, hip[1])
-            if squat:
-                # feet planted, hips down: the knee is where two equal bones meet, halfway down and out to the side
-                foot = (cx0 + sx * 0.13 * H * c, top + H)
-                if st["dance"] and (st["beats"] // 8) % 4 == 2 and sx == (1 if st["beats"] % 2 else -1):
-                    foot = (foot[0], foot[1] - 0.05 * H * math.sin(math.pi * min(1.0, (t - st["beat_at"]) / 0.4)))   # the stepping foot comes up
-                dx, dy = foot[0] - hip[0], foot[1] - hip[1]
-                d = math.hypot(dx, dy) or 1.0
-                out = math.sqrt(max(0.0, (0.18 * H) ** 2 - (d / 2) ** 2))
-                nx, ny = dy / d, -dx / d
-                if nx * sx < 0:
-                    nx, ny = -nx, -ny
-                knee = (hip[0] + dx / 2 + nx * out, hip[1] + dy / 2 + ny * out)
-                body.line(*hip, *knee, skin, width=lw + 2)
-                body.line(*knee, *foot, skin, width=lw + 2)
-                paw(*foot, sx)
-                continue
-            knee = (hip[0] + sx * (0.02 + lift * 0.07) * H, hip[1] + (0.18 - lift * 0.03) * H)
-            foot = (knee[0] + sx * 0.01 * H, knee[1] + (0.18 - lift * 0.07) * H)
-            body.line(*hip, *knee, skin, width=lw + 2)
-            body.line(*knee, *foot, skin, width=lw + 2)
+            foot = (cx0 + sx * 0.13 * H * c, top + H)
+            if not quiet and not low and (sx == 1 if move < 0 else sx == side):
+                foot = (foot[0], foot[1] - (0.03 + 0.03 * down) * H * math.sin(math.pi * frac))
+            dx, dy = foot[0] - hip[0], foot[1] - hip[1]
+            dist = math.hypot(dx, dy) or 1.0
+            out = math.sqrt(max(0.0, (0.18 * H) ** 2 - (dist / 2) ** 2))
+            nx, ny = dy / dist, -dx / dist
+            if nx * sx * c < 0:                             # out to his own side, whichever way he is facing
+                nx, ny = -nx, -ny
+            knee = (hip[0] + dx / 2 + nx * out, hip[1] + dy / 2 + ny * out)
+            limb(body, hip, knee, 0.05, 0.038)
+            limb(body, knee, foot, 0.036, 0.026)
             paw(*foot, sx)
+        # the light is up and to the left, so every part of him is round: along each row, each run of cells is
+        # bright on its lit side and falls away to the other
+        for cv_ in (body, arms, tunic):
+            rows_ = {}
+            for cy, cx in cv_.cells:
+                rows_.setdefault(cy, []).append(cx)
+            for cy, xs in rows_.items():
+                xs.sort()
+                start = 0
+                for j in range(1, len(xs) + 1):
+                    if j == len(xs) or xs[j] != xs[j - 1] + 1:
+                        span = xs[j - 1] - xs[start]
+                        for cx in xs[start:j]:
+                            rel = (cx - xs[start]) / span if span else 0.0
+                            cv_.cells[(cy, cx)][1] *= 1.12 - 0.6 * max(0.0, rel - 0.25) / 0.75
+                        start = j
+        shadow = (int(cx0 / 2), int((0.19 + 0.05 * st["dip"] * down) * H / 2 * max(abs(c), 0.5)))   # his shadow on the floor, wider as he gets lower
         # ---- paint: floor, the crystal matrix, the doorway, then him in front of it all
         self.put(floor, 0, "▔" * (w - 1), self.fg(0.3 + an.bass * 0.3, False, base=RADIAL_FG))
+        self.put(floor, max(0, shadow[0] - shadow[1]), "▀" * (2 * shadow[1]), self.fg(0.05, False, base=RADIAL_FG) | curses.A_DIM)
         # the crystal matrix: one crystal per band, lit by its level, in the pylon's corner
         cols, rows = 12, 3
         st["crystals"] = np.maximum(an.level, st["crystals"] * 0.9)
