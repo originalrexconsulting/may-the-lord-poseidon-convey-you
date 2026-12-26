@@ -162,11 +162,11 @@ head snaps toward the loudest band the way an owl's does, and it turns on its ne
 face rides round the ball of the head, the eye going round the side closing up. The body dances: a sway on the
 beat from foot to foot, the far wing lifting against the lean like a dancer's arm, a dip
 and a spring back taller, a twist at the waist that carries the chevrons of her breast
-round the curve of her, the head held steady above it. Now and then, deep in the dance,
-she pirouettes: once round on her talons in four beats, wings out, one way and the next
-time the other. Her head does what a dancer's does and an owl's can: it holds its gaze on
-us while the body turns away under it, then comes round quickly and is waiting when the
-body arrives. The olive bough is a real one,
+round the curve of her, the head held steady above it. Once in a while, deep in the dance,
+she turns, and a goddess does not twirl: once round on her talons in eight beats, wings
+held half open like a mantle, one way and the next time the other. Her head holds its gaze
+on us while the body turns away under it, as an owl's can, then follows round without
+hurry and is waiting when the body arrives. The olive bough is a real one,
 rooted off the left edge and whippy at the tip, in a wind that gusts harder with the
 music: it bends, springs back, the twigs bend further and the leaves flutter, and she
 rides it, talons hooked under the wood, dancing on top of the sway. Land a beat and the

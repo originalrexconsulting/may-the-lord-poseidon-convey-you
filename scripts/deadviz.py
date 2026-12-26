@@ -70,8 +70,8 @@ Modes:
   athena     the grey-eyed goddess, as her owl: the little owl on an olive branch,
              big as the screen, under the moon over the Parthenon. She is round, and the
              moon lights her: pale gold on the moon's side, burnt orange turned away, a
-             silver rim, brighter the louder the music, and her feathers shimmer. Now
-             and then, deep in the dance, she pirouettes on the bough. Its wings are the
+             silver rim, brighter the louder the music, and her feathers shimmer. Once
+             in a while, deep in the dance, she turns slowly once round on the bough. Its wings are the
              spectrum, one feather per band, fanning open as the music gets loud and
              snapping wide on a beat. The eyes dilate with the bass and follow the
              stereo balance; the head snaps toward the loudest band the way an owl's
@@ -2019,7 +2019,7 @@ class Viz:
             "spread": 0.2, "said": None, "say_until": 0.0, "twigs": grow(), "spots": speckle(),
             "wind": 0.0, "gust": 0.0, "gust_at": 0.0, "bend": 0.0, "bend_v": 0.0,
             "phase": 0.0, "amp": 0.0, "period": 0.5, "last_beat": -9.0, "y": 0.0, "vy": 0.0,
-            "spin_at": -99.0, "spin_len": 2.4, "spin_dir": 1, "spin_next": t + 6})
+            "spin_at": -99.0, "spin_len": 2.4, "spin_dir": 1, "spin_next": t + 12})
         tick = int(t * 4)
         moved = tick != st["tick"]
         st["tick"] = tick
@@ -2064,9 +2064,9 @@ class Viz:
             st["last_beat"] = t
             st["vy"] += 7 * min(1.0, an.beat)
             if st["amp"] > 0.3 and t > st["spin_next"]:            # well into the dance, now and then: a pirouette
-                st["spin_at"], st["spin_len"] = t, min(3.6, max(2.4, 4 * st["period"]))
+                st["spin_at"], st["spin_len"] = t, min(6.0, max(4.0, 8 * st["period"]))
                 st["spin_dir"] *= -1                               # one way, then the other
-                st["spin_next"] = t + self.rng.uniform(10, 18)
+                st["spin_next"] = t + self.rng.uniform(25, 40)
         st["vy"] += (-90 * st["y"] - 6 * st["vy"]) * dt
         st["y"] += st["vy"] * dt
         dancing = t - st["last_beat"] < 2.5 and not quiet
@@ -2077,17 +2077,17 @@ class Viz:
         sway = math.sin(st["phase"]) * st["amp"] * 0.13            # lateral shift per unit of height
         bob = st["y"] * 0.10                                        # down on the beat, in units of H
         stretch = -st["y"] * 0.25                                   # squashed on the dip, tall on the rebound
-        # the pirouette: once round on her talons in four beats, eased in and out, wings out. The body goes
-        # round evenly; the head does what a dancer's does and an owl's can: it holds its gaze on us while the
-        # body turns away under it, then comes round quickly and is waiting when the body arrives
+        # the turn: a goddess does not twirl. Once round on her talons in eight beats, eased in and out, wings
+        # held half open like a mantle. Her head holds its gaze on us while the body turns away under it, as an
+        # owl's can, then follows round without hurry and is waiting when the body arrives
         ease = lambda x: (lambda c: c * c * (3 - 2 * c))(max(0.0, min(1.0, x)))
         p = (t - st["spin_at"]) / st["spin_len"]
         spinning = 0 < p < 1
         spin = st["spin_dir"] * 2 * math.pi * ease(p) if spinning else 0.0
-        head_spin = st["spin_dir"] * 2 * math.pi * ease((p - 0.4) / 0.3) if spinning else 0.0
+        head_spin = st["spin_dir"] * 2 * math.pi * ease((p - 0.3) / 0.55) if spinning else 0.0
         cs = math.cos(spin)                                        # her width as we see it: 1 square on, 0 side on, -1 her back
         if spinning:
-            spread = st["spread"] = max(spread, 0.85)
+            spread = st["spread"] = spread + (0.55 - spread) * 0.15
         # geometry
         gw, gh = max(2, (w - 1) * 2), max(4, (h - 1) * 4)
         H = min(floor * 4 - 18, gw * 0.9)
@@ -2204,7 +2204,7 @@ class Viz:
         body.ellipse(bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall)
         # the breast: rows of chevrons, set round the ball of her body, so they crowd toward its edges, and as
         # she sways she twists at the waist and they ride round it
-        twist = math.sin(st["phase"]) * st["amp"] * 0.35 + spin
+        twist = math.sin(st["phase"]) * st["amp"] * 0.2 + spin
         for r in range(5):
             yy = by - 0.10 * H * tall + r * 0.07 * H * tall
             across = 0.2 * H * (1 - 0.35 * stretch) * math.sqrt(max(0.0, 1 - ((yy - by) / (0.30 * H * tall)) ** 2))
