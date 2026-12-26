@@ -153,7 +153,8 @@ off again, boulder and all.
 Athena, grey-eyed, as her owl on an olive branch under the moon over the Parthenon. She
 is in the round, and the moon lights her: pale gold on the side facing it, burnt orange
 turned away, a silver rim along the moon's edge, and the louder the music the brighter
-she shines. The
+she shines. Her feathers shimmer: a ripple of light runs over her all the time, deeper
+with the music, glinting silver where it crests on the moonlit side. The
 wings are the spectrum, one feather per band, fanning open as the music gets loud and
 snapping wide on a beat; the grey eyes give light with the music, brightest on a beat, the
 moon their catchlight; they dilate with the bass and follow the stereo balance; the
@@ -161,7 +162,11 @@ head snaps toward the loudest band the way an owl's does, and it turns on its ne
 face rides round the ball of the head, the eye going round the side closing up. The body dances: a sway on the
 beat from foot to foot, the far wing lifting against the lean like a dancer's arm, a dip
 and a spring back taller, a twist at the waist that carries the chevrons of her breast
-round the curve of her, the head held steady above it. The olive bough is a real one,
+round the curve of her, the head held steady above it. Now and then, deep in the dance,
+she pirouettes: once round on her talons in four beats, wings out, one way and the next
+time the other. Her head does what a dancer's does and an owl's can: it holds its gaze on
+us while the body turns away under it, then comes round quickly and is waiting when the
+body arrives. The olive bough is a real one,
 rooted off the left edge and whippy at the tip, in a wind that gusts harder with the
 music: it bends, springs back, the twigs bend further and the leaves flutter, and she
 rides it, talons hooked under the wood, dancing on top of the sway. Land a beat and the
