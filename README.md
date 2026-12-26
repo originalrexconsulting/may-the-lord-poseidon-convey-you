@@ -150,13 +150,18 @@ off again, boulder and all.
 
 <img src="docs/screenshots/convey.svg" width="900" alt="the black ship on the night sea, Poseidon rising ahead of it with the trident">
 
-Athena, grey-eyed, as her owl on an olive branch under the moon over the Parthenon. The
+Athena, grey-eyed, as her owl on an olive branch under the moon over the Parthenon. She
+is in the round, and the moon lights her: pale gold on the side facing it, burnt orange
+turned away, a silver rim along the moon's edge, and the louder the music the brighter
+she shines. The
 wings are the spectrum, one feather per band, fanning open as the music gets loud and
 snapping wide on a beat; the grey eyes give light with the music, brightest on a beat, the
 moon their catchlight; they dilate with the bass and follow the stereo balance; the
-head snaps toward the loudest band the way an owl's does. The body dances: a sway on the
+head snaps toward the loudest band the way an owl's does, and it turns on its neck: the
+face rides round the ball of the head, the eye going round the side closing up. The body dances: a sway on the
 beat from foot to foot, the far wing lifting against the lean like a dancer's arm, a dip
-and a spring back taller, the head held steady above it. The olive bough is a real one,
+and a spring back taller, a twist at the waist that carries the chevrons of her breast
+round the curve of her, the head held steady above it. The olive bough is a real one,
 rooted off the left edge and whippy at the tip, in a wind that gusts harder with the
 music: it bends, springs back, the twigs bend further and the leaves flutter, and she
 rides it, talons hooked under the wood, dancing on top of the sway. Land a beat and the

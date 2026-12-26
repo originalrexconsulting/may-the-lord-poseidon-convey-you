@@ -68,11 +68,13 @@ Modes:
              Odysseus is alone on a raft. Reach Ithaca at last and it starts over
              at the Cyclops's island, boulder and all
   athena     the grey-eyed goddess, as her owl: the little owl on an olive branch,
-             big as the screen, under the moon over the Parthenon. Its wings are the
+             big as the screen, under the moon over the Parthenon. She is round, and the
+             moon lights her: pale gold on the moon's side, burnt orange turned away, a
+             silver rim, brighter the louder the music. Its wings are the
              spectrum, one feather per band, fanning open as the music gets loud and
              snapping wide on a beat. The eyes dilate with the bass and follow the
              stereo balance; the head snaps toward the loudest band the way an owl's
-             does. Quiet music and it asks the only question an owl asks; the answer
+             does, the face riding round the ball of the head. Quiet music and it asks the only question an owl asks; the answer
              here is Nobody. Long enough and it turns its head all the way round.
              The bough sways in a wind that gusts with the music, and she rides it
   althea     the healer, not the goddess: Althaea, at the hearth in Calydon with the
@@ -2182,50 +2184,80 @@ class Viz:
         gleam = Canvas(h, w)                                       # the catchlight, painted last so the pupil cannot cover it
         bx, by = B(0, 0.64)
         tall = 1 + stretch
-        body.ellipse(bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall, 0.22 + an.mid * 0.1)
-        for r in range(5):                                         # the breast: rows of chevrons
+        body.ellipse(bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall)
+        # the breast: rows of chevrons, set round the ball of her body, so they crowd toward its edges, and as
+        # she sways she twists at the waist and they ride round it
+        twist = math.sin(st["phase"]) * st["amp"] * 0.35
+        for r in range(5):
             yy = by - 0.10 * H * tall + r * 0.07 * H * tall
-            for k in range(-3, 4):
-                xx = bx + k * 0.05 * H + (0.025 * H if r % 2 else 0)
-                dark.line(xx - 0.015 * H, yy, xx, yy + 0.02 * H, 0.1)
-                dark.line(xx, yy + 0.02 * H, xx + 0.015 * H, yy, 0.1)
-        turn = st["turn"] * 0.02 * H
+            across = 0.2 * H * (1 - 0.35 * stretch) * math.sqrt(max(0.0, 1 - ((yy - by) / (0.30 * H * tall)) ** 2))
+            for k in range(-5, 6):
+                a = (k + (0.5 if r % 2 else 0)) * 0.27 + twist
+                if abs(a) > 1.15:                                  # round the side, out of sight
+                    continue
+                xx, half = bx + across * math.sin(a), 0.015 * H * math.cos(a)
+                dark.line(xx - half, yy, xx, yy + 0.02 * H, 0.1)
+                dark.line(xx, yy + 0.02 * H, xx + half, yy, 0.1)
         hx, hy = B(0, 0.28, follow=0.6)                            # the head holds steadier than the body
-        body.ellipse(hx + turn * 0.5, hy, 0.22 * H, 0.20 * H, 0.28)
+        body.ellipse(hx, hy, 0.22 * H, 0.20 * H)
+        # she is round, and the moon lights her: each cell of the head and the body takes its light from where
+        # it sits on its ball, pale gold facing the moon, burnt orange turned away, a silver rim on the moon's
+        # edge. The louder the music, the brighter she shines
+        shine = min(1.0, an.rms * 1.5 + an.beat)
+        rim = Canvas(h, w)
+        balls = ((hx, hy, 0.22 * H, 0.20 * H), (bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall))
+        for (cy, cx), cell in body.cells.items():
+            for ox, oy, rx, ry in balls:                           # the head first: it is in front
+                u, v = (cx * 2 + 1 - ox) / rx, (cy * 4 + 2 - oy) / ry
+                if u * u + v * v <= 1.1:
+                    break
+            z2 = max(0.0, 1 - u * u - v * v)
+            cell[1] = 0.1 + (0.5 + 0.3 * shine) * max(0.0, 0.5 * u - 0.5 * v + 0.7 * math.sqrt(z2))
+            if z2 < 0.3 and u - v > 0.9:
+                rim.cells[(cy, cx)] = [cell[0], 0.5 + 0.4 * shine]
+        # the head turns on its neck, it does not slide: the face rides round the ball, so what turns toward
+        # the edge closes up and what turns toward us opens
+        yaw = st["turn"] * 0.13
+        R = 0.215 * H
+
+        def X(u):                                                  # across the face, in units of H -> (dot column, how squarely it faces us)
+            a = math.asin(max(-1.0, min(1.0, u * H / R)))
+            return hx + R * math.sin(a + yaw), max(0.3, math.cos(a + yaw) / math.cos(a))
+        turn = X(0)[0] - hx
         if not around:
             for side in (-1, 1):                                   # the facial discs
-                fx, fy = hx + turn + side * 0.095 * H, hy
-                face.ellipse(fx, fy, 0.10 * H, 0.095 * H, 0.55)
+                fx, k = X(side * 0.095)
+                face.ellipse(fx, hy, 0.10 * H * k, 0.095 * H, 0.55)
             look = (an.rms_lr[1] - an.rms_lr[0]) * 2.0 if an.rms > 0.02 else 0.0
             pup = (0.02 + min(1.0, an.bass * 1.6) * 0.03) * H
             # grey-eyed: the irises are grey at rest and give light with the music, brightest on a beat,
             # and the light falls on the facial discs around them
-            glow = 0.62 + 0.33 * min(1.0, an.rms * 1.5 + an.beat)
+            glow = 0.62 + 0.33 * shine
             for side in (-1, 1):
-                ex, ey = hx + turn + side * 0.095 * H, hy
-                eyes.ellipse(ex, ey, 0.072 * H, 0.072 * H, glow)
+                (ex, k), ey = X(side * 0.095), hy
+                eyes.ellipse(ex, ey, 0.072 * H * k, 0.072 * H, glow)
                 if st["blink"] > 0:
-                    dark.ellipse(ex, ey, 0.075 * H, 0.075 * H, 0.05)
+                    dark.ellipse(ex, ey, 0.075 * H * k, 0.075 * H, 0.05)
                 else:
-                    face.circle(ex, ey, 0.085 * H, 0.55 + (glow - 0.62) * 0.9, n=int(0.085 * H * 3))
-                    px = ex + look * 0.03 * H
-                    pupil.ellipse(px, ey, pup, pup, 0.0)           # navy, the darkest ink the star ramp has
+                    for a in np.linspace(0, 2 * math.pi, int(0.085 * H * 3), endpoint=False):
+                        face.dot(ex + math.cos(a) * 0.085 * H * k, ey + math.sin(a) * 0.085 * H, 0.55 + (glow - 0.62) * 0.9)
+                    px = ex + look * 0.03 * H * k
+                    pupil.ellipse(px, ey, pup * k, pup, 0.0)       # navy, the darkest ink the star ramp has
                     d = math.hypot(mx - px, my - ey) or 1.0        # the catchlight is the moon
                     gleam.dot(px + (mx - px) / d * pup * 0.45, ey + (my - ey) / d * pup * 0.45, 1.0)
                     if st["lid"] > 0.05:                           # heavy lids when the music is gone
-                        dark.poly([(ex - 0.08 * H, ey - 0.08 * H), (ex + 0.08 * H, ey - 0.08 * H),
-                                   (ex + 0.08 * H, ey - 0.08 * H + st["lid"] * 0.16 * H),
-                                   (ex - 0.08 * H, ey - 0.08 * H + st["lid"] * 0.16 * H)], 0.28)
+                        dark.poly([(ex - 0.08 * H * k, ey - 0.08 * H), (ex + 0.08 * H * k, ey - 0.08 * H),
+                                   (ex + 0.08 * H * k, ey - 0.08 * H + st["lid"] * 0.16 * H),
+                                   (ex - 0.08 * H * k, ey - 0.08 * H + st["lid"] * 0.16 * H)], 0.28)
             # the little owl's face: pale brows that meet low over the beak and rise outward, the scowl
             # Athene noctua is known for; white spots over the crown; a pale hooked beak with a dark ridge
             sw = self.stroke(h, w)
             for side in (-1, 1):
-                pale.line(hx + turn + side * 0.03 * H, hy - 0.07 * H,
-                          hx + turn + side * 0.15 * H, hy - 0.13 * H, 0.95, width=2 * sw)
+                pale.line(X(side * 0.03)[0], hy - 0.07 * H, X(side * 0.15)[0], hy - 0.13 * H, 0.95, width=2 * sw)
             for u, v in st["spots"]:
-                pale.blob(hx + turn * 0.5 + u * H, hy + v * H, 0.9, size=sw)
-            kx, ky = hx + turn, hy + 0.045 * H
-            pale.poly([(kx - 0.03 * H, ky), (kx + 0.03 * H, ky), (kx + 0.012 * H, ky + 0.075 * H),
+                pale.blob(X(u)[0], hy + v * H, 0.9, size=sw)
+            kx, ky = hx + turn * 1.15, hy + 0.045 * H               # the beak stands proud of the face, so it leads the turn
+            pale.poly([(X(-0.03)[0], ky), (X(0.03)[0], ky), (kx + 0.012 * H, ky + 0.075 * H),
                        (kx - 0.012 * H, ky + 0.075 * H)], 0.9)
             dark.line(kx, ky + 0.03 * H, kx, ky + 0.078 * H, 0.05, width=sw)
         else:                                                      # the back of the head: rings of feathers
@@ -2244,6 +2276,7 @@ class Viz:
         for (cy, cx), _ in body.cells.items():
             self.put(cy, cx, " ")
         body.paint(self, bold=False, base=RADIAL_FG)
+        rim.paint(self, bold=True, base=MOON_FG)
         face.paint(self, bold=False, base=RADIAL_FG)
         eyes.paint(self, bold=True, base=STAR_FG)
         pale.paint(self, bold=True, base=RADIAL_FG)
