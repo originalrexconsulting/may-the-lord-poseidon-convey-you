@@ -28,7 +28,8 @@ scripts/deadviz.py                            # the light show: 28 modes; Poseid
                                               # Circe, the Sirens, the strait of Scylla, the Sleestak, Grumpy, the Stealie, the marching bears, the Wall of Sound
 scripts/radio.py                              # 52 classical radio stations, six of them FLAC, sorted by what they sound like;
                                               # where each publishes the piece it is playing; 23 college stations (KALX, KFJC,
-                                              # KZSU, WFMU, WKCR...) and 28 public ones (KPFA, KPOO, KALW, KQED, KEXP, WWOZ...)
+                                              # KZSU, WFMU, WKCR...) and 28 public ones (KPFA, KPOO, KALW, KQED, KEXP, WWOZ...);
+                                              # Canta Napoli: six stations for the songs of Naples, two for Sicily
 scripts/restore-playlist.py                   # snapshot / restore the mpv playlist
 ```
 
@@ -111,6 +112,11 @@ screen: ↵ tunes, the first row is a random station of that list, `i` probes on
 `poseidon play radio kalx` tunes one from the shell; `radio college` or `radio public`
 picks a random one from that list.
 
+`♪ Canta Napoli` is the fourth row: six stations that play the songs that come from
+Naples (the old canzone napoletana, Carosone, Sergio Bruni, today's singers), and two
+from Sicily. `radio napoli` picks a random one. [docs/canta-napoli.md](docs/canta-napoli.md)
+is a short guide to what you are hearing.
+
 In the light show, `v` cycles the modes forward and `V` backward, so from the first
 mode `V` walks through the newest ones: the Wall of Sound, the bears, the Stealie, Grumpy, the Sleestak, the strait,
 the Sirens, Circe, Althea, Athena's owl, the voyage, Polyphemus, Enik, Poseidon.
@@ -134,7 +140,7 @@ face you, either: he turns from side to side, sways, shimmies his shoulders, hop
 now and then turns right to one side and reaches both arms out, in a wave or a light swimming
 stroke. Only silence stops him; a soft passage does not.
 
-<img src="docs/screenshots/enik.svg" width="900" alt="Enik down low in a squat, knees out, hands weaving together in front of his tunic, his shadow on the floor under him">
+<img src="docs/screenshots/enik.svg" width="900" alt="Enik turned to one side in mid-step, both arms reaching out in front of him, his face in profile, his shadow on the floor">
 
 Polyphemus at home: Poseidon's son, and the reason the Lord Poseidon won't convey anyone, or Nobody. He breathes with the bass, his eye follows the loudest band, and on a
 big beat he picks a man out of the flock. Leave the music off long enough and Nobody

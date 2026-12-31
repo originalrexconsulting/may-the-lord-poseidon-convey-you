@@ -9,7 +9,7 @@ the DAC rate readout is Linux-only and simply stays blank elsewhere).
 Levels:  home  >  years  >  dates in a year  >  sources for a date  >  tracks
 The home screen is sectioned: Now (▶ Now playing, 🎲 Random show, 📅 This day), The Dead
 (the years, 🚌 Tours, Dark Star, Not Fade Away, Seastones, Rain and Snow, Tears, JGB),
-Not Dead (classical, college and public radio, 📻 On the air, Firesign, Jokes), Everything (History,
+Not Dead (classical, college and public radio, Canta Napoli, 📻 On the air, Firesign, Jokes), Everything (History,
 ★ Bookmarks, Stats). Section headers are skipped by the cursor.
 `📅 This day`: every Dead show played on today's month and day, any year (one query,
 the 31 dates OR'd; TOUR_LIST-style dates list, so ↵ sources, p best source, d fetch).
@@ -134,7 +134,7 @@ The command line, no TUI (`poseidon play ...`, the next TUI start adopts the pla
   poseidon play random                  # a night rated 4+ from a random year, best source
   poseidon play <identifier>            # any archive.org item
   poseidon play radio naim              # a station from radio.py (kalx, kpfa...); radio random picks a classical one,
-                                        # radio college | public a random one from that list
+                                        # radio college | public | napoli a random one from that list
   poseidon play stop | pause | next | prev | status
 An mpv started this way is in its own session, so cron can run `poseidon play random`
 at 7 and `poseidon play stop` at 8 and the shell that started it may go away.
@@ -399,7 +399,8 @@ STREAM_ORDER_RESTRICTED = [".mp3", ".ogg"]
 RADIO = "radio"  # the classical radio row on the home screen (and the sentinel of old state files)
 COLLEGE = "college"   # the college radio row (radio.COLLEGE)
 PUBLIC = "public"     # the public radio row (radio.PUBLIC)
-RADIO_ROWS = {"classical": RADIO, "college": COLLEGE, "public": PUBLIC}   # radio.LISTS name -> home row
+NAPOLI = "napoli"     # the Canta Napoli row (radio.NAPOLI): the songs of Naples, and Sicily
+RADIO_ROWS = {"classical": RADIO, "college": COLLEGE, "public": PUBLIC, "napoli": NAPOLI}   # radio.LISTS name -> home row
 SPLASH_SECS = 2.0        # the Earth Shaker greets you at start; any key skips, 0 disables. SPLASH_STYLE picks the art.
 SPLASH_STYLE = "crowned"   # "crowned" (the keeper), "storm" (rising from the sea), or "random"
 SPLASHES = {
@@ -481,7 +482,7 @@ EXTRA_STATIONS = {}
 
 
 def stations(group=None):
-    """The stations of one list (classical, college, public: radio.LISTS), or every station."""
+    """The stations of one list (classical, college, public, napoli: radio.LISTS), or every station."""
     src = radio.LISTS[group][1] if group else radio.ALL
     out = []
     for key, (name, url, fmt, notes) in {**src, **(EXTRA_STATIONS if group in (None, "classical") else {})}.items():
@@ -2225,7 +2226,7 @@ class App:
         (HDR, "The Dead"),
         YEARS_GD, FIND, TOURS, DARKSTAR, NOTFADE, SEASTONES, RAIN, TEARS, JGB,
         (HDR, "Not Dead"),
-        RADIO, COLLEGE, PUBLIC, ONAIR, FIRESIGN, JOKES,
+        RADIO, COLLEGE, PUBLIC, NAPOLI, ONAIR, FIRESIGN, JOKES,
         (HDR, "Everything"),
         HIST, BOOKMARKS, STATS,
     ]
@@ -2248,6 +2249,7 @@ class App:
         RADIO: "♪ Classical radio    lossless FLAC stations",
         COLLEGE: "♪ College radio      KALX, KFJC, KZSU, KDVS, WFMU, WKCR, WREK... freeform, the Bay first",
         PUBLIC: "♪ Public radio       KPFA, KPOO, KALW, KQED, KCSM, KEXP, WWOZ... Pacifica, community, NPR",
+        NAPOLI: "♪ Canta Napoli       the songs that come from Naples: Carosone, Sergio Bruni, the old canzone... and Sicily",
         FIRESIGN: "Firesign Theatre     the LPs, 24-bit vinyl transfers",
         JOKES: "Jokes                comedy LPs: Buckley, Bruce, Sahl, Newhart, Pryor, the Goons, Python...",
         HIST: "History              everything played, newest first",
@@ -2955,7 +2957,7 @@ class App:
         self.say(f"✂ {c['title']}: {c['song']} from {fmt_time(c['start'])}", 8)
 
     def push_radio(self, select_key=None, group=None):
-        """One of the three station lists (radio.LISTS); `group` names it, else the list
+        """One of the station lists (radio.LISTS); `group` names it, else the list
         `select_key` belongs to (the saved station), else classical."""
         group = group or (radio.list_of(select_key) if select_key else "classical")
 
@@ -3398,7 +3400,7 @@ class App:
             return
         if lvl.kind == "home" and isinstance(item, tuple) and item[0] == HDR:
             return
-        elif lvl.kind == "home" and item in (RADIO, COLLEGE, PUBLIC):
+        elif lvl.kind == "home" and item in RADIO_ROWS.values():
             self.push_radio_row(next(g for g, row in RADIO_ROWS.items() if row == item))
         elif lvl.kind == "home" and item == YEARS_GD:
             self.push_years(gd.DEFAULT_COLLECTION)
@@ -3502,7 +3504,7 @@ class App:
             return
         if lvl.kind == "home" and isinstance(item, tuple) and item[0] == HDR:
             return
-        elif lvl.kind == "home" and item in (RADIO, COLLEGE, PUBLIC):
+        elif lvl.kind == "home" and item in RADIO_ROWS.values():
             self.push_radio_row(next(g for g, row in RADIO_ROWS.items() if row == item))
         elif lvl.kind == "home" and item == YEARS_GD:
             self.push_years(gd.DEFAULT_COLLECTION)
@@ -4148,7 +4150,7 @@ def cli_play(argv):
     p = argparse.ArgumentParser(prog="poseidon play", description="Play without the TUI: the next TUI adopts the player.")
     p.add_argument("what", help="YYYY-MM-DD, random, an archive.org identifier, radio <station>, "
                                "or stop | pause | next | prev | status")
-    p.add_argument("rest", nargs="*", help="the station key after radio (poseidon radio list), or random, classical, college, public")
+    p.add_argument("rest", nargs="*", help="the station key after radio (poseidon radio list), or random, classical, college, public, napoli")
     p.add_argument("--song", help="start at the first track titled like this")
     p.add_argument("--track", type=int, default=1, help="start at this track number (1-based)")
     p.add_argument("--source", choices=["matrix", "sbd", "aud"], help="insist on this kind of source for a date")
@@ -4197,7 +4199,7 @@ def _cli_play(a, mpv):
         s_ = random.choice(stations("classical")) if key == "random" else random.choice(stations(key)) if key in radio.LISTS \
             else next((x for x in stations() if x["key"] == key), None)
         if not s_:
-            sys.exit("radio <station>: random, classical | college | public (a random one from that list), "
+            sys.exit("radio <station>: random, classical | college | public | napoli (a random one from that list), "
                      "or one of " + ", ".join(x["key"] for x in stations()))
         key = s_["key"]
         mpv.start(detach=True)
