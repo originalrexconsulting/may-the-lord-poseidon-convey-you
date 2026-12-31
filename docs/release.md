@@ -282,7 +282,10 @@ and the swim among them, arms reaching out in front with depth of their own; he 
 to side instead of facing the viewer, sways, shimmies his shoulders, hops and leaps; limbs with
 girth, lit from the left, a shadow on the floor; and only silence stops him, where a soft
 classical passage used to; the costume lumber is gone; 93 seconds end to end, the slowest the
-Intel Mac at 71, the publish job in 14, six assets).
+Intel Mac at 71, the publish job in 14, six assets) and `v2026.12.30` (Canta Napoli, PR #4:
+a fourth radio row for the songs that come from Naples, six stations chosen by what they play
+and two from Sicily, with a listening guide in `docs/canta-napoli.md`; 88 seconds end to end,
+the slowest the Intel Mac at 66, the publish job in 13, six assets).
 
 ## If CI cannot publish
 
