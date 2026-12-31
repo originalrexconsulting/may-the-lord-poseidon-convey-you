@@ -38,9 +38,13 @@ LISTS names the three and ALL is every station. `play kalx` finds a key in any l
 `play college` or `play public` picks a random station from that list, `random` stays
 classical. These streams carry their own ICY titles, so no FEEDS rows are needed.
 
+Canta Napoli (2026-12-30). NAPOLI is a fourth list: stations that play the songs that
+come from Naples (the canzone napoletana, Carosone, Sergio Bruni), then two from Sicily.
+A station from Naples that plays chart pop is not on it. `play napoli` picks a random one.
+
 Examples:
 
-  radio.py list                 # stations, the three lists
+  radio.py list                 # stations, the four lists
   radio.py probe                # codec / rate / depth / now-playing for each
   radio.py title                # the piece on every station with a feed; title naim for one
   radio.py play naim            # start Naim Classical in the Radio tab
@@ -309,15 +313,45 @@ PUBLIC = {
              "MP3 96/44.1", "Washington, 88.5, NPR."),
 }
 
+# Canta Napoli (2026-12-30): the songs that come from Naples, then Sicily. Ordered by place
+# and, within Naples, the old songs first. Each stream played five minutes through
+# mpv --ao=null on 2026-12-30 and its titles read, to see that it plays the tradition and
+# not chart pop; the format is the stream's own icy-br and what mpv decoded. Left out:
+# Kiss Kiss Napoli, Radio Marte, Radio Ibiza (pop), Radio Vesuvio (not Naples at all),
+# Viva Napoli (its titles are a tilde-separated database row), and every station found
+# under "Sicilia" but the two here (Italian pop).
+NAPOLI = {
+    # ---- Napoli
+    "margherita": ("Canzoni Napoletane", "https://streaming.radiomargherita.com/stream/canzoninapoletane",
+                   "MP3 320/48", "Radio Margherita's Naples channel: the classics, 1900s to the 1960s, the year in every title. Carosone lives here."),
+    "napule": ("Radio Napulè", "https://onair7.xdevel.com/proxy/xautocloud_y8km_2355?mp=/",
+               "MP3 128/44.1", "An anthology of the canzone napoletana, in programmes."),
+    "solocanzoni": ("Solo Canzoni Napoletane", "https://my.streamingmedia.it/radio/8170/canzoninapoletane.mp3",
+                    "MP3 192/44.1", "Nothing but Neapolitan song: Sergio Bruni, Angela Luce."),
+    "radionapoli": ("Radio Napoli", "http://ice06.fluidstream.net/RadioNapoli.mp3",
+                    "MP3 128/44.1", "Naples. The city's songwriters since the 1970s: Alunni del Sole, Tullio De Piscopo."),
+    "amorenapoli": ("Radio Amore Napoli", "http://onair20.xdevel.com:8346/;",
+                    "MP3 256/44.1", "Naples. Neapolitan singers, old and new."),
+    "tuttanapoli": ("Radio Musica Tutta Napoli", "http://195.201.166.244:8327/",
+                    "MP3 128/44.1", "Today's Neapolitan song: Valentina Stella and the melodici."),
+    # ---- Sicilia
+    "siciliabella": ("Radio Sicilia Bella", "https://stream.zeno.fm/tsh4wpbh838uv",
+                     "MP3 128/44.1", "Sicilian folk song and group dances, sung in Sicilian."),
+    "telecarnevale": ("Tele Carnevale", "https://a3.asurahosting.com/listen/tele_carnevale_international/radio.mp3",
+                      "MP3 128/44.1", "Sicily. Carnival songs, year by year, and nothing else."),
+}
+
 # The lists by name, in the order the TUI's home screen shows them, and every station at once.
 LISTS = {"classical": ("♪ Classical radio", STATIONS),
          "college": ("College radio", COLLEGE),
-         "public": ("Public radio", PUBLIC)}
-ALL = {**STATIONS, **COLLEGE, **PUBLIC}
+         "public": ("Public radio", PUBLIC),
+         "napoli": ("Canta Napoli", NAPOLI)}
+ALL = {**STATIONS, **COLLEGE, **PUBLIC, **NAPOLI}
+assert len(ALL) == sum(len(d) for _, d in LISTS.values()), "a station key is in two lists"
 
 
 def list_of(key):
-    """The list a station key belongs to: classical, college or public (classical for an unknown key)."""
+    """The list a station key belongs to: classical, college, public or napoli (classical for an unknown key)."""
     return next((n for n, (_, d) in LISTS.items() if key in d), "classical")
 
 
@@ -559,7 +593,7 @@ def die(msg, code=1):
 
 def station(key):
     """A station tuple for a key, a unique substring of a key or name, `random` (a classical
-    station), or a list's name (classical, college, public: a random station from it)."""
+    station), or a list's name (classical, college, public, napoli: a random station from it)."""
     k = key.lower()
     if k == "random":
         return random.choice(list(STATIONS.values()))
