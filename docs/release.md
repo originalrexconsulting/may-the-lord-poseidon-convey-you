@@ -285,7 +285,17 @@ classical passage used to; the costume lumber is gone; 93 seconds end to end, th
 Intel Mac at 71, the publish job in 14, six assets) and `v2026.12.30` (Canta Napoli, PR #4:
 a fourth radio row for the songs that come from Naples, six stations chosen by what they play
 and two from Sicily, with a listening guide in `docs/canta-napoli.md`; 88 seconds end to end,
-the slowest the Intel Mac at 66, the publish job in 13, six assets).
+the slowest the Intel Mac at 66, the publish job in 13, six assets) and `v2027.01.01` (Athena
+in the round, PR #3: her head and body shaded as balls lit from the moon's side, pale gold
+facing it, burnt orange turned away, a silver rim on the moon's edge, brighter the louder the
+music; the head turns on its neck instead of sliding, the breast chevrons twist with the sway,
+a ripple of light runs over her feathers, and now and then she goes once round on her talons,
+slowly, eight beats, the wings half open; the first push of the tag was refused, the agent's
+fine-grained token being owned by the account and not the organisation, so it could read the
+public repository and write nothing, and a web `gh auth login` put it right; the build host had
+no `make`, venv or mpv, so the local `make dist && make check` was skipped and CI's green run
+on the merge stood in for it; 104 seconds end to end, the slowest the Intel Mac at 75, the
+publish job in 21, six assets).
 
 ## If CI cannot publish
 
