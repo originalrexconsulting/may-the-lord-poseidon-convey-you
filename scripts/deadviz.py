@@ -68,11 +68,14 @@ Modes:
              Odysseus is alone on a raft. Reach Ithaca at last and it starts over
              at the Cyclops's island, boulder and all
   athena     the grey-eyed goddess, as her owl: the little owl on an olive branch,
-             big as the screen, under the moon over the Parthenon. Its wings are the
+             big as the screen, under the moon over the Parthenon. She is round, and the
+             moon lights her: pale gold on the moon's side, burnt orange turned away, a
+             silver rim, brighter the louder the music, and her feathers shimmer. Once
+             in a while, deep in the dance, she turns slowly once round on the bough. Its wings are the
              spectrum, one feather per band, fanning open as the music gets loud and
              snapping wide on a beat. The eyes dilate with the bass and follow the
              stereo balance; the head snaps toward the loudest band the way an owl's
-             does. Quiet music and it asks the only question an owl asks; the answer
+             does, the face riding round the ball of the head. Quiet music and it asks the only question an owl asks; the answer
              here is Nobody. Long enough and it turns its head all the way round.
              The bough sways in a wind that gusts with the music, and she rides it
   althea     the healer, not the goddess: Althaea, at the hearth in Calydon with the
@@ -2015,7 +2018,8 @@ class Viz:
             "tick": -1, "turn": 0, "quiet": 0.0, "lid": 0.0, "blink": 0, "hoot": 0, "around": 0.0,
             "spread": 0.2, "said": None, "say_until": 0.0, "twigs": grow(), "spots": speckle(),
             "wind": 0.0, "gust": 0.0, "gust_at": 0.0, "bend": 0.0, "bend_v": 0.0,
-            "phase": 0.0, "amp": 0.0, "period": 0.5, "last_beat": -9.0, "y": 0.0, "vy": 0.0})
+            "phase": 0.0, "amp": 0.0, "period": 0.5, "last_beat": -9.0, "y": 0.0, "vy": 0.0,
+            "spin_at": -99.0, "spin_len": 2.4, "spin_dir": 1, "spin_next": t + 12})
         tick = int(t * 4)
         moved = tick != st["tick"]
         st["tick"] = tick
@@ -2059,6 +2063,10 @@ class Viz:
                 st["period"] = st["period"] * 0.7 + gap * 0.3
             st["last_beat"] = t
             st["vy"] += 7 * min(1.0, an.beat)
+            if st["amp"] > 0.3 and t > st["spin_next"]:            # well into the dance, now and then: a pirouette
+                st["spin_at"], st["spin_len"] = t, min(6.0, max(4.0, 8 * st["period"]))
+                st["spin_dir"] *= -1                               # one way, then the other
+                st["spin_next"] = t + self.rng.uniform(25, 40)
         st["vy"] += (-90 * st["y"] - 6 * st["vy"]) * dt
         st["y"] += st["vy"] * dt
         dancing = t - st["last_beat"] < 2.5 and not quiet
@@ -2069,6 +2077,17 @@ class Viz:
         sway = math.sin(st["phase"]) * st["amp"] * 0.13            # lateral shift per unit of height
         bob = st["y"] * 0.10                                        # down on the beat, in units of H
         stretch = -st["y"] * 0.25                                   # squashed on the dip, tall on the rebound
+        # the turn: a goddess does not twirl. Once round on her talons in eight beats, eased in and out, wings
+        # held half open like a mantle. Her head holds its gaze on us while the body turns away under it, as an
+        # owl's can, then follows round without hurry and is waiting when the body arrives
+        ease = lambda x: (lambda c: c * c * (3 - 2 * c))(max(0.0, min(1.0, x)))
+        p = (t - st["spin_at"]) / st["spin_len"]
+        spinning = 0 < p < 1
+        spin = st["spin_dir"] * 2 * math.pi * ease(p) if spinning else 0.0
+        head_spin = st["spin_dir"] * 2 * math.pi * ease((p - 0.3) / 0.55) if spinning else 0.0
+        cs = math.cos(spin)                                        # her width as we see it: 1 square on, 0 side on, -1 her back
+        if spinning:
+            spread = st["spread"] = spread + (0.55 - spread) * 0.15
         # geometry
         gw, gh = max(2, (w - 1) * 2), max(4, (h - 1) * 4)
         H = min(floor * 4 - 18, gw * 0.9)
@@ -2161,14 +2180,14 @@ class Viz:
         wings = Canvas(h, w)
         half = BANDS // 2
         for side in (-1, 1):
-            sx, sy = B(side * 0.16, 0.50)
+            sx, sy = B(side * 0.16 * cs, 0.50)
             sy += side * sway * 0.35 * H                            # the far wing lifts against the lean, a dancer's arms
             for i in range(half):
                 band = (half - 1 - i) if side < 0 else (half + i)   # bass at the body, treble at the tips
                 lvl = float(an.level[band])
                 a = math.radians(95 - spread * (95 - 5) * (i + 1) / half)   # from hanging to horizontal
                 L = (0.12 + lvl * 0.45 + spread * 0.10) * H
-                ex, ey = sx + side * math.sin(a) * L, sy + math.cos(a) * L
+                ex, ey = sx + side * math.sin(a) * L * cs, sy + math.cos(a) * L
                 wings.line(sx, sy, ex, ey, 0.25 + lvl * 0.7, width=2 * self.stroke(h, w))
                 wings.dot(ex, ey, 0.95)
         wings.paint(self, bold=an.beat > 0.3, base=WAVE_FG)
@@ -2182,60 +2201,103 @@ class Viz:
         gleam = Canvas(h, w)                                       # the catchlight, painted last so the pupil cannot cover it
         bx, by = B(0, 0.64)
         tall = 1 + stretch
-        body.ellipse(bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall, 0.22 + an.mid * 0.1)
-        for r in range(5):                                         # the breast: rows of chevrons
+        body.ellipse(bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall)
+        # the breast: rows of chevrons, set round the ball of her body, so they crowd toward its edges, and as
+        # she sways she twists at the waist and they ride round it
+        twist = math.sin(st["phase"]) * st["amp"] * 0.2 + spin
+        for r in range(5):
             yy = by - 0.10 * H * tall + r * 0.07 * H * tall
-            for k in range(-3, 4):
-                xx = bx + k * 0.05 * H + (0.025 * H if r % 2 else 0)
-                dark.line(xx - 0.015 * H, yy, xx, yy + 0.02 * H, 0.1)
-                dark.line(xx, yy + 0.02 * H, xx + 0.015 * H, yy, 0.1)
-        turn = st["turn"] * 0.02 * H
+            across = 0.2 * H * (1 - 0.35 * stretch) * math.sqrt(max(0.0, 1 - ((yy - by) / (0.30 * H * tall)) ** 2))
+            for k in range(-5, 6):
+                a = ((k + (0.5 if r % 2 else 0)) * 0.27 + twist + math.pi) % (2 * math.pi) - math.pi
+                if abs(a) > 1.15:                                  # round the side, out of sight
+                    continue
+                xx, half = bx + across * math.sin(a), 0.015 * H * math.cos(a)
+                dark.line(xx - half, yy, xx, yy + 0.02 * H, 0.1)
+                dark.line(xx, yy + 0.02 * H, xx + half, yy, 0.1)
         hx, hy = B(0, 0.28, follow=0.6)                            # the head holds steadier than the body
-        body.ellipse(hx + turn * 0.5, hy, 0.22 * H, 0.20 * H, 0.28)
+        body.ellipse(hx, hy, 0.22 * H, 0.20 * H)
+        # she is round, and the moon lights her: each cell of the head and the body takes its light from where
+        # it sits on its ball, pale gold facing the moon, burnt orange turned away, a silver rim on the moon's
+        # edge. The louder the music, the brighter she shines. Her feathers shimmer: a ripple of light runs
+        # over her all the time, deeper with the music, and where it crests on the moonlit side it glints silver
+        shine = min(1.0, an.rms * 1.5 + an.beat)
+        rim = Canvas(h, w)
+        balls = ((hx, hy, 0.22 * H, 0.20 * H), (bx, by, 0.21 * H * (1 - 0.35 * stretch), 0.30 * H * tall))
+        for (cy, cx), cell in body.cells.items():
+            for ox, oy, rx, ry in balls:                           # the head first: it is in front
+                u, v = (cx * 2 + 1 - ox) / rx, (cy * 4 + 2 - oy) / ry
+                if u * u + v * v <= 1.1:
+                    break
+            z2 = max(0.0, 1 - u * u - v * v)
+            lit = max(0.0, 0.5 * u - 0.5 * v + 0.7 * math.sqrt(z2))
+            ripple = math.sin(t * 5 + cx * 0.7 + cy * 1.1 + spin * 4 + 2.5 * math.sin(cx * 0.45 - cy * 0.8 + t * 1.3))
+            cell[1] = 0.1 + (0.5 + 0.3 * shine) * lit + (0.07 + 0.13 * shine) * ripple * (0.3 + lit)
+            if (z2 < 0.3 and u - v > 0.9) or (ripple > 0.96 and lit > 0.45):
+                rim.cells[(cy, cx)] = [cell[0], 0.5 + 0.4 * shine]
+        # the head turns on its neck, it does not slide: the face rides round the ball, so what turns toward
+        # the edge closes up and what turns toward us opens
+        yaw = st["turn"] * 0.13 + head_spin
+        around = around or math.cos(yaw) < 0                       # mid-pirouette, the back of her head
+        R = 0.215 * H
+
+        def X(u):                                                  # across the face, in units of H -> (dot column, how squarely it faces us)
+            a = math.asin(max(-1.0, min(1.0, u * H / R)))
+            return hx + R * math.sin(a + yaw), max(0.3, math.cos(a + yaw) / math.cos(a))
+
+        def seen(u):                                               # not gone round the side
+            return math.cos(math.asin(max(-1.0, min(1.0, u * H / R))) + yaw) > 0.12
+        turn = X(0)[0] - hx
         if not around:
-            for side in (-1, 1):                                   # the facial discs
-                fx, fy = hx + turn + side * 0.095 * H, hy
-                face.ellipse(fx, fy, 0.10 * H, 0.095 * H, 0.55)
+            sides = [sd for sd in (-1, 1) if seen(sd * 0.095)]
+            for side in sides:                                     # the facial discs
+                fx, k = X(side * 0.095)
+                face.ellipse(fx, hy, 0.10 * H * k, 0.095 * H, 0.55)
             look = (an.rms_lr[1] - an.rms_lr[0]) * 2.0 if an.rms > 0.02 else 0.0
             pup = (0.02 + min(1.0, an.bass * 1.6) * 0.03) * H
             # grey-eyed: the irises are grey at rest and give light with the music, brightest on a beat,
             # and the light falls on the facial discs around them
-            glow = 0.62 + 0.33 * min(1.0, an.rms * 1.5 + an.beat)
-            for side in (-1, 1):
-                ex, ey = hx + turn + side * 0.095 * H, hy
-                eyes.ellipse(ex, ey, 0.072 * H, 0.072 * H, glow)
+            glow = 0.62 + 0.33 * shine
+            for side in sides:
+                (ex, k), ey = X(side * 0.095), hy
+                eyes.ellipse(ex, ey, 0.072 * H * k, 0.072 * H, glow)
                 if st["blink"] > 0:
-                    dark.ellipse(ex, ey, 0.075 * H, 0.075 * H, 0.05)
+                    dark.ellipse(ex, ey, 0.075 * H * k, 0.075 * H, 0.05)
                 else:
-                    face.circle(ex, ey, 0.085 * H, 0.55 + (glow - 0.62) * 0.9, n=int(0.085 * H * 3))
-                    px = ex + look * 0.03 * H
-                    pupil.ellipse(px, ey, pup, pup, 0.0)           # navy, the darkest ink the star ramp has
+                    for a in np.linspace(0, 2 * math.pi, int(0.085 * H * 3), endpoint=False):
+                        face.dot(ex + math.cos(a) * 0.085 * H * k, ey + math.sin(a) * 0.085 * H, 0.55 + (glow - 0.62) * 0.9)
+                    px = ex + look * 0.03 * H * k
+                    pupil.ellipse(px, ey, pup * k, pup, 0.0)       # navy, the darkest ink the star ramp has
                     d = math.hypot(mx - px, my - ey) or 1.0        # the catchlight is the moon
                     gleam.dot(px + (mx - px) / d * pup * 0.45, ey + (my - ey) / d * pup * 0.45, 1.0)
                     if st["lid"] > 0.05:                           # heavy lids when the music is gone
-                        dark.poly([(ex - 0.08 * H, ey - 0.08 * H), (ex + 0.08 * H, ey - 0.08 * H),
-                                   (ex + 0.08 * H, ey - 0.08 * H + st["lid"] * 0.16 * H),
-                                   (ex - 0.08 * H, ey - 0.08 * H + st["lid"] * 0.16 * H)], 0.28)
+                        dark.poly([(ex - 0.08 * H * k, ey - 0.08 * H), (ex + 0.08 * H * k, ey - 0.08 * H),
+                                   (ex + 0.08 * H * k, ey - 0.08 * H + st["lid"] * 0.16 * H),
+                                   (ex - 0.08 * H * k, ey - 0.08 * H + st["lid"] * 0.16 * H)], 0.28)
             # the little owl's face: pale brows that meet low over the beak and rise outward, the scowl
             # Athene noctua is known for; white spots over the crown; a pale hooked beak with a dark ridge
             sw = self.stroke(h, w)
-            for side in (-1, 1):
-                pale.line(hx + turn + side * 0.03 * H, hy - 0.07 * H,
-                          hx + turn + side * 0.15 * H, hy - 0.13 * H, 0.95, width=2 * sw)
+            for side in sides:
+                pale.line(X(side * 0.03)[0], hy - 0.07 * H, X(side * 0.15)[0], hy - 0.13 * H, 0.95, width=2 * sw)
             for u, v in st["spots"]:
-                pale.blob(hx + turn * 0.5 + u * H, hy + v * H, 0.9, size=sw)
-            kx, ky = hx + turn, hy + 0.045 * H
-            pale.poly([(kx - 0.03 * H, ky), (kx + 0.03 * H, ky), (kx + 0.012 * H, ky + 0.075 * H),
+                if seen(u):
+                    pale.blob(X(u)[0], hy + v * H, 0.9, size=sw)
+            kx, ky = hx + turn * 1.15, hy + 0.045 * H               # the beak stands proud of the face, so it leads the turn
+            pale.poly([(X(-0.03)[0], ky), (X(0.03)[0], ky), (kx + 0.012 * H, ky + 0.075 * H),
                        (kx - 0.012 * H, ky + 0.075 * H)], 0.9)
             dark.line(kx, ky + 0.03 * H, kx, ky + 0.078 * H, 0.05, width=sw)
         else:                                                      # the back of the head: rings of feathers
+            k = max(0.3, abs(math.cos(yaw)))
             for r in (0.06, 0.12, 0.18):
-                face.circle(hx, hy, r * H, 0.4, n=int(r * H * 3))
+                for a in np.linspace(0, 2 * math.pi, int(r * H * 3), endpoint=False):
+                    rx_ = (-R * math.sin(yaw) if math.cos(yaw) < 0 else 0.0) + math.cos(a) * r * H * k
+                    if (rx_ / (0.21 * H)) ** 2 + (math.sin(a) * r / 0.19) ** 2 < 1:   # what has not gone round the side
+                        face.dot(hx + rx_, hy + math.sin(a) * r * H, 0.4)
         # the talons: three toes forward from each ankle over the bough, each claw hooking under
         # the far side of it, so however it sways she is on it
         claws = Canvas(h, w)
         for side in (-1, 1):
-            ax, ay = bx + side * 0.07 * H, feet_y - 0.05 * H
+            ax, ay = bx + side * 0.07 * H * cs, feet_y - 0.05 * H
             for k in (-1, 0, 1):
                 tx = ax + k * 0.035 * H
                 _, ty, tth = bough(min(end_u, max(0.0, tx / gw)))
@@ -2244,6 +2306,7 @@ class Viz:
         for (cy, cx), _ in body.cells.items():
             self.put(cy, cx, " ")
         body.paint(self, bold=False, base=RADIAL_FG)
+        rim.paint(self, bold=True, base=MOON_FG)
         face.paint(self, bold=False, base=RADIAL_FG)
         eyes.paint(self, bold=True, base=STAR_FG)
         pale.paint(self, bold=True, base=RADIAL_FG)
